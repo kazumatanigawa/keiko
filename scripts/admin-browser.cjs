@@ -30,6 +30,7 @@ const note = user=>({
 });
 async function check(browser,width,accessMode,count=2){
   const extra=width===390;
+  const initialMode=accessMode;
   let limit=51,role='member',fail='',late=false,release;
   const gate=new Promise(resolve=>{release=resolve});
   let operator=accessMode==='operator';
@@ -118,7 +119,6 @@ async function check(browser,width,accessMode,count=2){
     assert.equal(hits('getAdminOverview').length,0);
   }else if(operator){
     await wait('#metrics .metric');
-    assert.equal(await el('.metric').count(),1);
     assert.equal(await page.locator('.metric').count(),5);
     assert.match(await text('.metric-value'),/86/);
     assert.equal(await text('#pageDescription'),'全チーム');
@@ -127,16 +127,22 @@ async function check(browser,width,accessMode,count=2){
     await click('#quickSearch button');
     await wait('.user-button');
     await capture('users');
+    if(width===320){
+      await page.addStyleTag({content:'body{font-size:32px!important;--small:28px;--body:32px;--heading:48px;--value:56px}'}).then(async style=>{
+        await capture('zoom');
+        await style.evaluate(node=>node.remove());
+      });
+    }
     if(width<=720)await click('#filterToggle');
     await el('#teamFilter').selectOption('1');
     await el('#statusFilter').selectOption('active');
     await wait('#nextButton:enabled');
     await click('#nextButton');
-    await wait('[data-user-notes-id="51"]');
-    const link=el('[data-user-notes-id="51"]');
+    await wait('[data-user-notes-id="51"]:visible');
+    const link=el('[data-user-notes-id="51"]:visible');
     await link.evaluate(e=>e.scrollIntoView({block:'center'}));
     const before=await scroll();
-    await click('[data-user-notes-id="51"]');
+    await click('[data-user-notes-id="51"]:visible');
     await wait('[data-tab=notes].active');
     await capture('notes');
     await back();
@@ -155,7 +161,7 @@ async function check(browser,width,accessMode,count=2){
     assert.equal(hits('searchAdminUsers').at(-1).offset,0);
     await el('#searchInput').fill('青井');
     await click('#searchButton');
-    await wait('#userCount:has-text("1人")');
+    await wait('#userCount:text-is("検索結果 1人")');
     await click('#clearFilters');
     await wait('#userCount:has-text("50人")');
     if(extra){
@@ -168,8 +174,11 @@ async function check(browser,width,accessMode,count=2){
       release();
       await page.waitForTimeout(150);
       assert.equal(await text('#drawerTitle'),users[1].displayName);
+      await page.keyboard.press('Shift+Tab');
+      assert(await page.evaluate(()=>document.querySelector('#drawer').contains(document.activeElement)));
       await page.keyboard.press('Escape');
       await page.waitForFunction(()=>!document.querySelector('#appShell').inert);
+      assert.equal(await page.evaluate(()=>document.activeElement.dataset.userId),'2');
       await click('[data-user-id="1"]');
       await wait('#drawerBody .kana:has-text("取得分を表示")');
       await back();
@@ -185,8 +194,8 @@ async function check(browser,width,accessMode,count=2){
       await click('#searchButton');
       await wait('#userRows .empty');
       assert.match(await text('#userCount'),/0人/);
-      await click('#allTeams:visible, [data-view=teams]');
-      await click('[data-team-id="1"]');
+      await click('[data-view=teams]');
+      await click('#teamGrid [data-team-id="1"]');
       await click('[data-team-tab=members]');
       await wait('[data-save-role]');
       assert(await el('[data-save-role]').isDisabled());
@@ -227,6 +236,16 @@ async function check(browser,width,accessMode,count=2){
       }
       assert.equal(hits('saveAdminAnnouncement')[0].startsAt,'2030-12-15T00:00:00.000Z');
       assert.equal(await el('#announcementStatus').inputValue(),'draft');
+      await wait('#announcementForm:not([inert])');
+      await el('#announcementTitle').fill('保存結果不明');
+      await el('#announcementBody').fill('通信断のテスト');
+      const reads=hits('getAdminAnnouncements').length;
+      fail='saveAdminAnnouncement';
+      await click('#announcementSaveButton');
+      await wait('#announcementResult:has-text("再送する前")');
+      await wait('#announcementForm:not([inert])');
+      assert.equal(hits('saveAdminAnnouncement').length,2);
+      assert.equal(hits('getAdminAnnouncements').length,reads+1);
       await click('.sidebar-footer summary');
       await click('#logoutButton');
       await wait('#loginName');
@@ -306,7 +325,7 @@ async function check(browser,width,accessMode,count=2){
     }
   }
   assert.deepEqual(errors,[]);
-  console.log('PASS',width,accessMode,count);
+  console.log('PASS',width,initialMode,count);
   await page.close();
 }
 (async()=>{

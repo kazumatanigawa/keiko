@@ -16,6 +16,10 @@
 body{background:var(--paper);color:var(--ink);font:var(--body)/1.6 "Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 button,input,select,textarea,summary{font:inherit;min-height:44px;max-width:100%;color:inherit}
 button,summary{cursor:pointer;padding:8px;font-weight:700}
+summary{list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";display:inline-block;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);margin-right:10px}
+details[open]>summary::before{transform:rotate(45deg);vertical-align:3px}
 button{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);min-width:44px}
 button:disabled{opacity:.55;cursor:default}
 button:hover:enabled{border-color:var(--red)}
@@ -28,6 +32,7 @@ h3,.workspace-title{font-size:18px;font-weight:700}
 .primary-button,.login-button{background:var(--red);color:white;border-color:var(--red);padding-inline:16px}
 .secondary,.entry-author,.count-button,.user-button,#refreshButton,a{color:var(--red)}
 .entry-author,.count-button,.user-button{border:0;background:none;padding:4px 0;text-align:left}
+.count-button{font-size:var(--small)}
 .entry-author:hover,.count-button:hover,.user-button:hover{text-decoration:underline}
 .eyebrow,.field label,.profile-key,.metric-label,.section-order{font-size:var(--small);font-weight:700}
 .eyebrow,.login-error,.error{color:var(--red)}
@@ -43,12 +48,12 @@ h3,.workspace-title{font-size:18px;font-weight:700}
 .nav-button,.ghost-button{background:transparent;border-color:transparent;text-align:left}
 .nav-button.active,.nav-button:hover:enabled,.ghost-button{background:#344641;border-color:#60746e}
 .sidebar-footer{margin-top:auto}
-.sidebar-footer summary{font-size:var(--small)}
+.sidebar-footer summary{font-size:var(--small);max-height:90px;overflow:auto}
 .main{padding:var(--xl);padding-bottom:calc(var(--xl) + env(safe-area-inset-bottom))}
 .topbar,.workspace-head,.pagination,.detail-pagination,.entry-top,.announcement-item-head,.drawer-head,.sync-state,.announcement-audience,.role-editor,.team-stats,.home-actions,#selectedTeam{display:flex;align-items:center;justify-content:space-between;gap:var(--gap);flex-wrap:wrap}
 .topbar{margin-bottom:16px}
 .topbar .eyebrow{display:none}
-.topbar p,.sync-state,.workspace-sub,.metric-note,.profile-key,.team-stats,.section-order,.entry-top,.detail-pagination,.kana,.pagination,.announcement-item-head,.announcement-audience small,.metric-label,.count-button,.pill,.status-dot,#drawerScope,.login-copy,small{font-size:var(--small);color:var(--ink-soft)}
+.topbar p,.sync-state,.workspace-sub,.metric-note,.profile-key,.team-stats,.section-order,.entry-top,.detail-pagination,.kana,.pagination,.announcement-item-head,.announcement-audience small,.metric-label,.pill,.status-dot,#drawerScope,.login-copy,small{font-size:var(--small);color:var(--ink-soft)}
 .metric-grid,.team-grid,.timeline,.profile-grid,.detail-metrics,.announcement-editor,.announcement-list,.field,.log-columns,.toolbar{display:grid;gap:var(--gap)}
 .metric-grid{grid-template-columns:repeat(5,1fr)}
 .metric,.workspace,.entry,.profile-item,.detail-metric,.announcement-item,.team-card,#announcementPreview,.empty,.loading{background:white;border-radius:var(--radius);border:1px solid var(--line);padding:var(--pad)}
@@ -58,6 +63,11 @@ h3,.workspace-title{font-size:18px;font-weight:700}
 .metric:first-child{background:var(--ink);border-color:var(--ink);color:white}
 .metric:first-child :is(.metric-note,.metric-label){color:white}
 .home-actions{margin-top:16px}
+.shortcut{display:flex;align-items:center;gap:8px 16px;justify-content:space-between;flex-wrap:wrap;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:16px}
+.shortcut:last-child{border-radius:0 0 12px 12px}
+.shortcut:hover{background:var(--paper)}
+.shortcut strong{color:var(--red)}
+.shortcut small{font-weight:400}
 #quickSearch{display:flex;gap:8px;flex:1;max-width:540px}
 #quickSearch button{flex:none}
 .workspace,.announcement-list,.timeline,.section-order,.detail-pagination,.tabs,.entry-body,.log-columns,.role-editor,.entry-title{margin-top:var(--gap)}
@@ -128,6 +138,7 @@ body:has(.drawer-backdrop.show){position:fixed;width:100%;overflow:hidden}
   .metric-grid{grid-template-columns:repeat(3,1fr)}
   .toolbar{grid-template-columns:1fr 1fr}
 }
+.mobile-counts{display:none}
 @media(max-width:913px){
   .table-wrap{max-height:none;overflow:visible}
   table,tbody{display:block}
@@ -138,16 +149,17 @@ body:has(.drawer-backdrop.show){position:fixed;width:100%;overflow:hidden}
   td:first-child{grid-area:1/1}
   td:nth-child(7){grid-area:1/2;text-align:right}
   td:nth-child(3){grid-area:2/1/3/3}
-  td:nth-child(2){grid-area:3/1/4/3}
-  td:nth-child(6){grid-area:4/1/5/3;color:var(--ink-soft);font-size:var(--small);margin-top:8px}
-  td:nth-child(6)::before{content:'最終活動　'}
-  td:nth-child(4){text-align:left}
-  td:nth-child(5){max-width:44vw}
+  td:nth-child(2){display:none}
+  td:nth-child(6){grid-area:3/1/4/3;color:var(--ink-soft);font-size:var(--small);display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;border-top:1px solid var(--line);margin-top:8px}
+  td:nth-child(6) .mobile-counts{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+  .desktop-counts{display:none}
   tbody td[colspan]{grid-column:1/-1}
 }
 @media(max-width:720px){
   .main{padding-top:16px}
   .brand{font-size:18px}
+  .nav{flex-wrap:wrap}
+  .nav-button{min-width:22%}
   .admin-mark,.nav-button,.sidebar-footer summary,.tab,.secondary,.primary-button{font-size:var(--small);padding:4px}
   .topbar,.sync-state{gap:4px}
   .metric-grid{grid-template-columns:repeat(2,1fr);gap:8px}
@@ -206,6 +218,10 @@ body:has(.drawer-backdrop.show){position:fixed;width:100%;overflow:hidden}
           <button class="primary-button" id="allTeams">チームを見る →</button>
           <form id="quickSearch"><input aria-label="氏名" placeholder="氏名で検索" id="quickName" type="search"><button class="secondary">ユーザーを探す</button></form>
         </div>
+        <section id="activeTeams" class="workspace">
+          <div class="workspace-head"><h2 class="workspace-title">最近活動したチーム</h2><small>最終活動順・最大5団体</small></div>
+          <div id="shortcuts"></div>
+        </section>
       </div>
       <section id="assigned" class="hidden">
         <div class="team-grid" id="teamChoices"></div>
@@ -264,9 +280,9 @@ let teams=[];
 
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-const number=value=>new Intl.NumberFormat('ja-JP').format(Number(value||0));
-const formatDate=value=>{if(!value||String(value).startsWith('-infinity'))return '記録なし';const date=new Date(value);return Number.isNaN(date.getTime())?String(value):new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'short',day:'numeric'}).format(date)};
-const formatDateTime=value=>{if(!value||String(value).startsWith('-infinity'))return '記録なし';const date=new Date(value);return Number.isNaN(date.getTime())?String(value):new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(date)};
+const number=value=>value==null||value===''?'—':new Intl.NumberFormat('ja-JP').format(Number(value));
+const formatDate=value=>{if(!value||String(value).startsWith('-infinity'))return '記録なし';const date=new Date(value);return Number.isNaN(date.getTime())?String(value):new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'short',day:'numeric'}).format(date)};
+const formatDateTime=value=>{if(!value||String(value).startsWith('-infinity'))return '記録なし';const date=new Date(value);return Number.isNaN(date.getTime())?String(value):new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(date)};
 
 async function request(action,payload={},authenticated=true){
   const headers={apikey:SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'};
@@ -280,7 +296,9 @@ async function request(action,payload={},authenticated=true){
   const response=await fetch(EDGE_API_URL,{method:'POST',headers,body:JSON.stringify({action,...payload})});
   const json=await response.json().catch(()=>({}));
   if(response.ok&&json.status==='ok')return json;
-  const error=new Error(json.message||'処理に失敗しました');error.code=json.code||`http_${response.status}`;if(authenticated&&state.access&&(['auth_required','operator_required','admin_required','team_forbidden','user_forbidden'].includes(error.code)||[401,403].includes(response.status))){
+  const error=new Error(json.message||'処理に失敗しました');
+  error.code=json.code||`http_${response.status}`;
+  if(authenticated&&state.access&&(['auth_required','operator_required','admin_required','team_forbidden','user_forbidden'].includes(error.code)||[401,403].includes(response.status))){
     expireSession(error.code==='admin_required'?noTeams:'認証または権限が変更されました。再ログインしてください。');
   }
   throw error;
@@ -316,7 +334,7 @@ function clearAdminSession(){[ACCESS_TOKEN_KEY,REFRESH_TOKEN_KEY,TOKEN_EXPIRES_A
 
 const noTeams='担当チームがありません。所属チームの管理者またはKEIKO運営者にお問い合わせください。';
 function markUpdated(){
-  $('syncState').textContent='最終更新 '+new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
+  $('syncState').textContent='最終更新 '+new Date().toLocaleTimeString('ja-JP',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit'});
 }
 function failure(target,error,retry){
   const reason=error instanceof TypeError?'通信できません。接続を確認してください。':error.message;
@@ -411,6 +429,10 @@ async function loadUsers(reset=false){
     const result=await request('searchAdminUsers',{...criteria,limit:PAGE_SIZE,offset:state.offset});
     if(version!==searchVersion)return;
     validate(Number.isInteger(result.total)&&Array.isArray(result.users));
+    if(!isOperatorMode()){
+      const assigned=new Set(teams.map(t=>t.teamId));
+      validate(result.users.every(user=>user.teams?.length&&user.teams.every(t=>assigned.has(t.teamId))));
+    }
     if(state.offset>0&&state.offset>=result.total){
       state.offset=Math.floor(Math.max(result.total-1,0)/PAGE_SIZE)*PAGE_SIZE;
       return loadUsers();
@@ -461,6 +483,14 @@ function renderOverview(overview){
       <div class="metric-value">${number(summary[key])}<span>${unit}</span></div>
       <div class="metric-note">${note}</div>
     </article>`).join('');
+  const recent=teams.filter(t=>Number.isFinite(Date.parse(t.latestActivityAt)))
+    .sort((a,b)=>Date.parse(b.latestActivityAt)-Date.parse(a.latestActivityAt)).slice(0,5);
+  $('activeTeams').classList.toggle('hidden',!recent.length);
+  $('shortcuts').innerHTML=recent.map(t=>`
+    <button class="shortcut" data-team-id="${esc(t.teamId)}">
+      <strong>${esc(t.teamName)} →</strong>
+      <small>最終活動　${esc(formatDateTime(t.latestActivityAt))}</small>
+    </button>`).join('');
   $('teamGrid').innerHTML=teams.length?teams.map(team=>`<button class="team-card" data-team-id="${esc(team.teamId)}" aria-label="${esc(team.teamName)}の稽古ログとノートを見る"><div class="team-name">${esc(team.teamName)}</div><div><span class="pill ${esc(team.teamType)}">${team.teamType==='student'?'学校の部活':'一般'}</span></div><div class="team-stats"><span>メンバー ${number(team.memberCount)}</span><span>ログ ${number(team.logCount)}</span><span>ノート ${number(team.noteCount)}</span></div><div class="kana">最終活動 ${esc(formatDateTime(team.latestActivityAt))}</div><div class="team-open">稽古ログ・ノートを見る →</div></button>`).join(''):'<div class="empty">チームがありません</div>';
   document.querySelectorAll('[data-team-id]').forEach(button=>button.addEventListener('click',()=>openTeam(button.dataset.teamId)));
 }
@@ -468,7 +498,22 @@ function renderOverview(overview){
 function regularTeams(user){return(Array.isArray(user.teams)?user.teams:[]).filter(team=>!team.isPersonal)}
 function renderUsers(){
   $('userCount').textContent=`検索結果 ${number(state.total)}人`;
-  $('userRows').innerHTML=state.users.map(user=>{const teams=regularTeams(user);return`<tr><td><button class="user-button" data-user-id="${esc(user.userId)}">${esc(user.displayName||'名前未設定')}</button><div class="kana">${esc(`${user.lastNameKana||''} ${user.firstNameKana||''}`.trim())}</div></td><td><span class="pill ${esc(user.userType)}">${user.userType==='student'?'Student':'General'}</span>${user.appRole==='operator'?'<span class="pill operator">運営者</span>':''}</td><td>${teams.length?teams.map(team=>`<span class="pill">${esc(team.teamName)}</span>`).join(''):'<span class="kana">個人利用</span>'}</td><td><button class="count-button" data-user-id="${esc(user.userId)}">ログ ${number(user.practiceLogCount)}件</button></td><td><button class="count-button" data-user-notes-id="${esc(user.userId)}" aria-label="${esc(user.displayName||'このユーザー')}のノートを見る">ノート ${number(user.noteCount)}件</button><div class="kana">コメント ${number(user.commentCount)}</div></td><td>${esc(formatDateTime(user.latestActivityAt))}</td><td><span class="status-dot ${esc(user.status)}">${esc(userStatusLabel(user.status))}</span></td></tr>`}).join('');
+  $('userRows').innerHTML=state.users.map(user=>{
+    const memberships=regularTeams(user);
+    const id=esc(user.userId),name=esc(user.displayName||'名前未設定');
+    const logs=`<button class="count-button" data-user-id="${id}" aria-label="${name}の稽古ログを見る">ログ ${number(user.practiceLogCount)}件</button>`;
+    const notes=`<button class="count-button" data-user-notes-id="${id}" aria-label="${name}のノートを見る">ノート ${number(user.noteCount)}件</button>`;
+    return `<tr>
+      <td><button class="user-button" data-user-id="${id}">${name}</button>
+        <div class="kana">${esc([user.lastNameKana,user.firstNameKana].filter(Boolean).join(' '))}</div></td>
+      <td><span class="pill">${user.userType==='student'?'Student':'General'}</span>${user.appRole==='operator'?'<span class="pill">運営者</span>':''}</td>
+      <td>${memberships.length?memberships.map(t=>`<span class="pill">${esc(t.teamName)}</span>`).join(''):'<span class="kana">個人利用</span>'}</td>
+      <td class="desktop-counts">${logs}</td>
+      <td class="desktop-counts">${notes}<div class="kana">コメント ${number(user.commentCount)}</div></td>
+      <td><span>${esc(formatDateTime(user.latestActivityAt))}</span><span class="mobile-counts">${logs}${notes}</span></td>
+      <td><span class="status-dot ${esc(user.status)}">${esc(userStatusLabel(user.status))}</span></td>
+    </tr>`;
+  }).join('');
   if(!state.users.length)$('userRows').innerHTML='<tr><td colspan="7"><div class="empty">条件に一致するユーザーはいません</div></td></tr>';
   $('pageInfo').textContent=`${state.total?state.offset+1:0}〜${Math.min(state.offset+PAGE_SIZE,state.total)} / ${number(state.total)}件`;
   $('prevButton').disabled=state.offset===0;$('nextButton').disabled=state.offset+PAGE_SIZE>=state.total;
@@ -524,6 +569,11 @@ function showLayer(next){
   if(leaving?.trigger?.isConnected&&!leaving.trigger.closest('[inert]'))leaving.trigger.focus({preventScroll:true});
 }
 
+// Safari does not always focus the button that was tapped.
+document.addEventListener('click',event=>{
+  const button=event.target.closest('[data-team-id],[data-log-index],[data-team-user-id],[data-user-id],[data-user-notes-id],#logAuthor');
+  button?.focus({preventScroll:true});
+},true);
 function pushDrawer(kind,title){
   layers.splice(depth,Infinity,{kind,title,label:{user:'ユーザー詳細',team:'チーム詳細',log:'稽古ログ'}[kind],scroll:0,nodes:[],trigger:document.activeElement});
   history.pushState({pageKey,depth:depth+1},'');
@@ -819,8 +869,8 @@ function announcementData(){
 function previewAnnouncement(){
   const item=announcementData();
   const invalidPeriod=item.expiresAt&&Date.parse(item.expiresAt)<=(item.startsAt?Date.parse(item.startsAt):Date.now());
-  const invalidLink=item.actionUrl&&!/^https?:\/\//i.test(item.actionUrl);
-  const error=invalidPeriod?'終了日時は開始日時より後に設定してください。':invalidLink?'リンクは https または http を使用してください。':'';
+  const invalidLink=item.actionUrl&&!/^https?:\/\//i.test(item.actionUrl)&&!['keiko://tutorial','keiko://bachi','keiko://coaching'].includes(item.actionUrl);
+  const error=invalidPeriod?'終了日時は開始日時より後に設定してください。':invalidLink?'リンク先を確認してください。':'';
   $('announcementError').textContent=error;
   const label={urgent:'重要なお知らせ',important:'お知らせ',normal:'KEIKOからのお知らせ'}[item.priority];
   $('announcementPreview').innerHTML=`
@@ -833,7 +883,8 @@ function previewAnnouncement(){
   const publish=item.status==='published';
   $('announcementSubmitButton').classList.toggle('hidden',!publish);
   $('announcementSaveButton').classList.toggle('hidden',publish);
-  $('announcementSaveButton').textContent=item.status==='archived'?'終了状態で保存':'下書きを保存';
+  const saveLabel=item.status==='archived'?'終了状態で保存':'下書きを保存';
+  if($('announcementSaveButton').textContent!==saveLabel)$('announcementSaveButton').textContent=saveLabel;
   for(const button of [$('announcementSubmitButton'),$('announcementSaveButton')]){
     button.disabled=!!error||savingAnnouncement||!item.title||!item.body;
   }
@@ -912,6 +963,7 @@ function showView(name){
   ++teamVersion;
   clearTimeout(searchTimer);
   $('pageError').replaceChildren();
+  $('toast').classList.remove('show');
   const operator=isOperatorMode();
   if(!operator&&name!=='users')name='home';
   if(depth)return;
@@ -936,7 +988,13 @@ function showView(name){
   if(name==='announcements')loadAnnouncements();
   if(name==='home'&&!operator)assignedHome();
 }
-function toast(message){$('toast').textContent=message;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2200)}
+let toastTimer;
+function toast(message){
+  clearTimeout(toastTimer);
+  $('toast').textContent=message;
+  $('toast').classList.add('show');
+  toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3000);
+}
 
 $('loginForm').addEventListener('submit',login);
 $('announcementForm').addEventListener('submit',submitAnnouncement);
@@ -944,7 +1002,10 @@ $('announcementForm').addEventListener('input',()=>{
   $('announcementResult').textContent='';
   previewAnnouncement();
 });
-$('announcementForm').addEventListener('change',previewAnnouncement);
+// Do not replace nodes on text-field blur between touchstart and click in WebKit.
+$('announcementForm').addEventListener('change',event=>{
+  if(event.target.matches('select,input[type="datetime-local"]'))previewAnnouncement();
+});
 previewAnnouncement();
 $('logoutButton').addEventListener('click',()=>{clearAdminSession();location.reload()});
 $('refreshButton').onclick=refreshView;
