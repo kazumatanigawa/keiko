@@ -227,12 +227,16 @@ body:has(.drawer-backdrop.show){position:fixed;width:100%;overflow:hidden}
         <div class="field full"><label for="announcementTitle">タイトル</label><input id="announcementTitle" required maxlength="120"></div>
         <div class="field full"><label for="announcementBody">本文</label><textarea id="announcementBody" required maxlength="3000"></textarea></div>
         <div class="field"><label for="announcementPriority">重要度</label><select id="announcementPriority"><option value="normal">通常</option><option value="important">重要</option><option value="urgent">緊急</option></select></div>
-        <div class="field"><label for="announcementStatus">状態</label><select id="announcementStatus"><option value="published">公開</option><option value="draft">下書き</option><option value="archived">終了</option></select></div>
-        <div class="field"><label for="announcementStartsAt">公開開始</label><input id="announcementStartsAt" type="datetime-local"></div>
-        <div class="field"><label for="announcementExpiresAt">公開終了（任意）</label><input id="announcementExpiresAt" type="datetime-local"></div>
+        <div class="field"><label for="announcementStatus">状態</label><select id="announcementStatus"><option value="draft" selected>下書き</option><option value="published">公開</option><option value="archived">終了</option></select></div>
+        <div class="field"><label for="announcementStartsAt">公開開始（日本時間・空欄なら即時）</label><input id="announcementStartsAt" type="datetime-local"></div>
+        <div class="field"><label for="announcementExpiresAt">公開終了（日本時間・任意）</label><input id="announcementExpiresAt" type="datetime-local"></div>
         <div class="field"><label for="announcementActionLabel">リンク名（任意）</label><input id="announcementActionLabel" maxlength="40" placeholder="詳しく見る"></div>
         <div class="field"><label for="announcementActionUrl">リンクURL（任意）</label><input id="announcementActionUrl" type="url" maxlength="1000"></div>
-        <button class="primary-button full" id="announcementSubmitButton" type="submit">全ユーザーへ公開</button>
+        <button class="secondary full" id="announcementSaveButton" type="submit" disabled>下書きを保存</button>
+        <div class="full" id="announcementPreview"></div>
+        <div class="full error" id="announcementError" role="alert"></div>
+        <button class="primary-button full hidden" id="announcementSubmitButton" type="submit" disabled>全員に公開</button>
+        <div class="full" id="announcementResult" role="status"></div>
       </form>
       <div class="announcement-list" id="announcementList"><div class="loading">お知らせを読み込んでいます...</div></div>
     </section>
@@ -483,6 +487,7 @@ function saveLayer(){
   if(!depth)return;
   const layer=layers[depth-1];
   layer.scroll=$('drawer').scrollTop;
+  layer.scope=$('drawerScope').textContent;
   layer.title=$('drawerTitle').textContent;
   layer.label=$('drawerEyebrow').textContent;
   layer.nodes=[...$('drawerBody').childNodes];
@@ -495,13 +500,16 @@ function showLayer(next){
     $('appShell').inert=true;
   }
   const leaving=layers[depth-1];
+  if(next<depth){++userVersion;if(isOperatorMode())++teamVersion}
   depth=next;
   $('drawerBackdrop').classList.toggle('show',!!depth);
   $('drawerBackdrop').inert=!depth;
+  $('drawerBody').inert=false;
   $('drawerBackdrop').setAttribute('aria-hidden',String(!depth));
   if(depth){
     const layer=layers[depth-1];
     $('drawerBody').replaceChildren(...layer.nodes);
+    $('drawerScope').textContent=layer.scope||'';
     $('drawerTitle').textContent=layer.title;
     $('drawerEyebrow').textContent=layer.label;
     $('drawer').scrollTop=layer.scroll;
@@ -523,7 +531,7 @@ function pushDrawer(kind,title){
 }
 
 function closeDrawer(){
-  if(!depth||backPending)return;
+  if(!depth||backPending||savingRole)return;
   backPending=true;
   history.back();
 }
@@ -536,17 +544,32 @@ window.addEventListener('popstate',event=>{
   if(pending)layers.length=depth;
 });
 
-async function openUser(userId,initialTab='logs'){
+function openUser(userId,initialTab='logs'){
   pushDrawer('user','ユーザー詳細');
+  loadUserDetail(userId,initialTab);
+}
+
+async function loadUserDetail(userId,initialTab){
+  const version=++userVersion;
   const layer=layers[depth-1];
+  const current=()=>version===userVersion&&layer===layers[depth-1];
   layer.pending=true;
-  $('drawerBody').innerHTML='<div class="loading">ユーザー情報を読み込んでいます...</div>';
+  state.activeDetail=null;
+  $('drawerBody').innerHTML='<div class="loading">ユーザー情報を読み込んでいます…</div>';
   try{
     const detail=await request('getAdminUserDetail',{userId,limit:100});
-    if(layer!==layers[depth-1])return;
-    state.activeDetail=detail;state.activeTab=initialTab;renderDetail();
+    if(!current())return;
+    validate(detail.profile?.userId===userId&&['teams','logs','notes','comments'].every(key=>Array.isArray(detail[key])));
+    if(!isOperatorMode()){
+      const assigned=new Set(teams.map(team=>team.teamId));
+      validate([...detail.teams,...detail.logs,...detail.notes,...detail.comments].every(item=>assigned.has(item.teamId)));
+      validate([...detail.logs,...detail.notes].every(item=>item.visibility==='team'));
+    }
+    state.activeDetail=detail;
+    state.activeTab=initialTab;
+    renderDetail();
   }catch(error){
-    if(layer===layers[depth-1])$('drawerBody').innerHTML=`<div class="empty">${esc(error.message)}</div>`;
+    if(current())failure($('drawerBody'),error,()=>loadUserDetail(userId,initialTab));
   }finally{layer.pending=false}
 }
 
@@ -554,7 +577,19 @@ function renderDetail(){
   const detail=state.activeDetail,profile=detail.profile||{},student=detail.studentProfile||{},general=detail.generalProfile||{},teams=Array.isArray(detail.teams)?detail.teams:[];
   $('drawerTitle').textContent=profile.displayName||'ユーザー詳細';
   const info=[['氏名',`${profile.lastName||''} ${profile.firstName||''}`.trim()||profile.displayName||'—'],['読み',`${profile.lastNameKana||''} ${profile.firstNameKana||''}`.trim()||'—'],['ユーザー区分',profile.userType==='student'?'Student':'General'],['状態',userStatusLabel(profile.status)],['所属',teams.filter(team=>!team.isPersonal).map(team=>team.teamName).join(' / ')||'個人利用'],['学校',student.schoolName||'—'],['学年',student.grade||'—'],['期',student.term||'—'],['役職',student.roleLabel||'—'],['カテゴリー',general.category||'—'],['自己紹介',general.bio||'—'],['登録日',formatDate(profile.createdAt)],['ユーザーID',profile.userId||'']];
-  $('drawerBody').innerHTML=`<details><summary>プロフィール・所属</summary><div class="profile-grid">${info.map(([key,value])=>`<div class="profile-item"><div class="profile-key">${esc(key)}</div><div class="profile-value">${esc(value)}</div></div>`).join('')}</div></details><div class="tabs"><button class="tab ${state.activeTab==='logs'?'active':''}" data-tab="logs">稽古ログ ${number(detail.logs?.length)}</button><button class="tab ${state.activeTab==='notes'?'active':''}" data-tab="notes">ノート ${number(detail.notes?.length)}</button><button class="tab ${state.activeTab==='comments'?'active':''}" data-tab="comments">コメント ${number(detail.comments?.length)}</button></div><div id="detailTimeline"></div>`;
+  const memberships=teams.filter(t=>!t.isPersonal);
+  const scope=isOperatorMode()?'運営者閲覧・公開範囲は各記録に表示':'担当チーム内の公開記録のみ';
+  $('drawerScope').textContent=(memberships.map(t=>t.teamName).join(' / ')||'個人利用')+' ｜ '+scope;
+  const tabs={logs:'稽古ログ',notes:'ノート',teams:'所属履歴',comments:'コメント'};
+  $('drawerBody').innerHTML=`
+    <details><summary>プロフィール</summary><div class="profile-grid">${info.map(([key,value])=>`
+      <div class="profile-item"><div class="profile-key">${esc(key)}</div><div>${esc(value)}</div></div>`).join('')}
+    </div></details>
+    <div class="tabs">${Object.entries(tabs).map(([key,label])=>`
+      <button class="tab ${state.activeTab===key?'active':''}" data-tab="${key}">${label} ${key==='teams'?'':number(detail[key].length)}</button>`).join('')}
+    </div>
+    <p class="kana">${['logs','notes','comments'].some(key=>detail[key].length>=100)?'取得分を表示（各項目最大100件）':''}</p>
+    <div id="detailTimeline"></div>`;
   document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>{state.activeTab=button.dataset.tab;document.querySelectorAll('[data-tab]').forEach(item=>item.classList.toggle('active',item===button));renderTimeline()}));
   renderTimeline();
 }
@@ -562,6 +597,11 @@ function renderDetail(){
 function renderTimeline(){
   const target=$('detailTimeline');if(!target)return;
   const items=Array.isArray(state.activeDetail?.[state.activeTab])?state.activeDetail[state.activeTab]:[];
+  if(state.activeTab==='teams'){
+    target.innerHTML=`<div class="timeline"><p class="kana">現在の所属のみ表示しています。過去の異動履歴は取得できません。</p>
+      ${items.filter(t=>!t.isPersonal).map(t=>`<article class="entry">${esc(t.teamName)}・${esc(teamRoleLabel(t.teamRole))}</article>`).join('')||'個人利用'}</div>`;
+    return;
+  }
   if(!items.length){target.innerHTML='<div class="empty">記録はありません</div>';return}
   if(state.activeTab==='logs')target.innerHTML=`<div class="timeline">${items.map(item=>`
     <article class="entry">
@@ -607,11 +647,19 @@ async function loadTeamDetail(){
   try{
     const detail=await request('getAdminTeamDetail',{teamId,section,limit:TEAM_PAGE_SIZE,offset});
     if(version!==teamVersion||(layer&&layer!==layers[depth-1]))return;
-    state.teamDetail=detail;renderTeamDetail();
+    validate(detail.team?.teamId===teamId&&detail.section===section&&detail.offset===offset&&
+      Array.isArray(detail.items)&&Number.isInteger(detail.total)&&detail.summary);
+    if(!isOperatorMode()&&section!=='members')validate(detail.items.every(item=>item.visibility==='team'));
+    if(offset>0&&offset>=detail.total){
+      state.teamOffset=Math.floor(Math.max(0,detail.total-1)/TEAM_PAGE_SIZE)*TEAM_PAGE_SIZE;
+      return await loadTeamDetail();
+    }
+    state.teamDetail=detail;
+    renderTeamDetail();
+    if(!isOperatorMode())markUpdated();
   }catch(error){
     if(version!==teamVersion||(layer&&layer!==layers[depth-1]))return;
-    target.innerHTML='<div class="empty">チームの記録を取得できませんでした。<button class="secondary">再試行</button></div>';
-    target.querySelector('button').onclick=loadTeamDetail;
+    failure(target,error,loadTeamDetail);
   }finally{if(layer)layer.pending=false}
 }
 
@@ -625,20 +673,25 @@ function renderTeamDetail(){
   teamBody().querySelectorAll('[data-log-index]').forEach(button=>{
     button.onclick=()=>openLog(items[button.dataset.logIndex],team.teamName);
   });
-  teamBody().querySelectorAll('[data-save-role]').forEach(button=>button.onclick=()=>saveTeamRole(button.dataset.saveRole));
+  teamBody().querySelectorAll('[data-save-role]').forEach(button=>{
+    const select=button.previousElementSibling;
+    const original=select.value;
+    select.onchange=()=>{button.disabled=select.value===original};
+    button.onclick=()=>saveTeamRole(button.dataset.saveRole);
+  });
   $('teamPrevButton').addEventListener('click',()=>{state.teamOffset=Math.max(0,state.teamOffset-TEAM_PAGE_SIZE);loadTeamDetail()});
   $('teamNextButton').addEventListener('click',()=>{state.teamOffset+=TEAM_PAGE_SIZE;loadTeamDetail()});
-  if(isOperatorMode())$('drawerEyebrow').textContent=`${team.teamType==='student'?'SCHOOL TEAM':'GENERAL TEAM'} / ${labels[state.teamSection]}`;
+  if(isOperatorMode())$('drawerEyebrow').textContent='チーム詳細 / '+labels[state.teamSection];
 }
 
 function conditionLabel(item){return item.condition?`調子 ${number(item.condition)}/5`:'調子 —'}
 
 function logBody(item){
   return `<div class="log-columns">
-    <div class="log-box"><b>学び</b><br>${esc(item.learning||'—')}</div>
     <div class="log-box"><b>次の行動</b><br>${esc(item.nextAction||'—')}</div>
+    <div class="log-box"><b>学び</b><br>${esc(item.learning||'—')}</div>
   </div>
-  <div class="entry-body"><b>Good & New</b><br>${esc(item.goodNew||'—')}</div>
+  <details><summary>Good & New</summary><div class="entry-body">${esc(item.goodNew||'—')}</div></details>
   ${item.memo?`<div class="entry-body"><b>メモ</b><br>${esc(item.memo)}</div>`:''}`;
 }
 
@@ -660,14 +713,16 @@ function renderTeamItems(items){
   if(state.teamSection==='logs')return `<div class="timeline">${items.map((item,index)=>`
     <article class="entry log-entry">
       <div class="entry-top">
-        <button class="entry-author" data-team-user-id="${esc(item.userId)}">${esc(item.displayName)}</button>
         <span>${esc(formatDate(item.practiceDate))}</span>
+        <button class="entry-author" data-team-user-id="${esc(item.userId)}">${esc(item.displayName||'名前未設定')}</button>
         <span>${conditionLabel(item)}</span>
         ${isOperatorMode()?`<span class="pill">${esc(visibilityLabel(item.visibility))}</span>`:''}
       </div>
       <button class="log-link" data-log-index="${index}" aria-label="${esc(item.displayName)}の${esc(formatDate(item.practiceDate))}の稽古ログ詳細">
-        <span class="log-preview">${esc(item.learning||item.nextAction||item.goodNew||'詳細を見る')}</span>
+        <span><b>次の行動</b>${esc(item.nextAction||'—')}</span>
+        <span><b>学び</b>${esc(item.learning||'—')}</span>
       </button>
+      <details><summary>Good & New</summary><div class="entry-body">${esc(item.goodNew||'—')}</div></details>
     </article>`).join('')}</div>`;
   if(state.teamSection==='notes')return`<div class="timeline">${items.map(item=>`<article class="entry"><div class="entry-top"><span><button class="entry-author" data-team-user-id="${esc(item.authorUserId)}">${esc(item.authorName)}</button> <span class="pill">${esc(visibilityLabel(item.visibility))}</span></span><span>${esc(formatDateTime(item.createdAt))}</span></div><div class="entry-title">${esc(item.title)}</div><div class="entry-body">${esc(item.body)}</div><div class="kana">${esc(noteStatusLabel(item.status))}・コメント ${number(item.commentCount)}件</div></article>`).join('')}</div>`;
   return`<div class="timeline">${items.map(item=>`<article class="entry"><div class="entry-top"><span>${esc(item.userType==='student'?'Student':'General')}・${esc(userStatusLabel(item.status))}</span><span>参加 ${esc(formatDate(item.joinedAt))}</span></div><div class="entry-title"><button class="entry-author" data-team-user-id="${esc(item.userId)}">${esc(item.displayName)}</button></div><div class="entry-body">${item.grade?`学年 ${esc(item.grade)}　`:''}${item.term?`期 ${esc(item.term)}　`:''}${item.roleLabel?`役職 ${esc(item.roleLabel)}`:''}</div><div class="kana">稽古ログ ${number(item.practiceLogCount)}件・ノート ${number(item.noteCount)}件・管理権限 <span data-role-label>${esc(teamRoleLabel(item.teamRole))}</span></div>${renderRoleEditor(item)}</article>`).join('')}</div>`;
@@ -677,73 +732,139 @@ function teamRoleLabel(value){return({member:'メンバー',owner_admin:'設立�
 function renderRoleEditor(item){
   if(!isOperatorMode())return'';
   const roles=['member','owner_admin','owner','manager','coach','advisor'];
-  return`<div class="role-editor"><select id="role_${esc(item.userId)}" aria-label="${esc(item.displayName)}の管理権限">${roles.map(role=>`<option value="${role}" ${item.teamRole===role?'selected':''}>${esc(teamRoleLabel(role))}</option>`).join('')}</select><button type="button" data-save-role="${esc(item.userId)}">権限を保存</button></div>`;
+  return`<div class="role-editor"><select id="role_${esc(item.userId)}" aria-label="${esc(item.displayName)}の管理権限">${roles.map(role=>`<option value="${role}" ${item.teamRole===role?'selected':''}>${esc(teamRoleLabel(role))}</option>`).join('')}</select><button type="button" disabled data-save-role="${esc(item.userId)}">権限を保存</button></div>`;
 }
+let savingRole=false;
 async function saveTeamRole(userId){
-  if(!isOperatorMode()||!state.activeTeamId)return;
-  const select=$(`role_${userId}`);if(!select)return;
-  const detail=state.teamDetail,role=select.value;
+  if(savingRole||!isOperatorMode()||!state.activeTeamId)return;
+  const select=$('role_'+userId);
+  if(!select)return;
+  const detail=state.teamDetail,role=select.value,teamId=state.activeTeamId;
   const item=detail.items.find(member=>member.userId===userId);
-  if(!item||item.teamRole===role)return;
-  if(!confirm(`${detail.team.teamName} の ${item.displayName} の権限を「${teamRoleLabel(item.teamRole)}」から「${teamRoleLabel(role)}」に変更しますか？`))return;
-  select.disabled=select.nextElementSibling.disabled=true;
+  if(!item||item.teamRole===role||detail.team.teamId!==teamId)return;
+  const question=`${detail.team.teamName} の ${item.displayName} の権限を「${teamRoleLabel(item.teamRole)}」から「${teamRoleLabel(role)}」に変更しますか？`;
+  if(!confirm(question)){
+    select.value=item.teamRole;
+    select.nextElementSibling.disabled=true;
+    return;
+  }
+  savingRole=true;
+  const layer=layers[depth-1];
+  layer.pending=true;
+  $('drawerBody').inert=true;
+  let notice='チーム管理権限を更新しました';
   try{
-    await request('setTeamStaffRole',{teamId:state.activeTeamId,userId,role});
-    item.teamRole=role;
-    select.closest('.entry').querySelector('[data-role-label]').textContent=teamRoleLabel(role);
-    toast('チーム管理権限を更新しました');
-  }catch(error){toast(error.message||'権限を更新できませんでした')}
-  finally{select.disabled=select.nextElementSibling.disabled=false}
+    await request('setTeamStaffRole',{teamId,userId,role});
+  }catch(error){
+    notice='保存を確認できませんでした。再取得した権限を確認してください。';
+  }finally{
+    savingRole=false;
+    layer.pending=false;
+    $('drawerBody').inert=false;
+    if(layer===layers[depth-1]){
+      toast(notice);
+      await loadTeamDetail();
+    }
+  }
 }
 
+let savingAnnouncement=false;
+const jstDate=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',dateStyle:'short',timeStyle:'short'});
+function toInstant(value){
+  return value?new Date(value+'+09:00').toISOString():'';
+}
+function period(item){
+  const start=item.startsAt?jstDate.format(new Date(item.startsAt)):'公開操作時';
+  const end=item.expiresAt?jstDate.format(new Date(item.expiresAt)):'終了なし';
+  return `${start} 〜 ${end}（日本時間）`;
+}
+function announcementStatus(item){
+  if(item.status==='draft')return '下書き';
+  if(item.status==='archived'||Date.parse(item.expiresAt)<=Date.now())return '終了';
+  return Date.parse(item.startsAt)>Date.now()?'公開予定':'公開中';
+}
 async function loadAnnouncements(){
   if(!isOperatorMode())return;
-  $('announcementList').innerHTML='<div class="loading">お知らせを読み込んでいます...</div>';
+  const version=++announcementVersion;
+  $('announcementList').innerHTML='<div class="loading">お知らせを読み込んでいます…</div>';
   try{
     const result=await request('getAdminAnnouncements');
-    state.announcements=Array.isArray(result.announcements)?result.announcements:[];
-    renderAnnouncements();
-  }catch(error){$('announcementList').innerHTML=`<div class="empty">${esc(error.message)}</div>`}
+    if(version!==announcementVersion)return;
+    validate(Array.isArray(result.announcements));
+    const scopes={all:'全KEIKOユーザー',student:'Student',general:'General',team_admin:'チーム管理者',team:'指定チーム'};
+    $('announcementList').innerHTML=result.announcements.map(item=>`
+      <article class="announcement-item">
+        <div class="announcement-item-head"><span>${esc(scopes[item.scope]||item.scope)} ${esc(item.teamName)}</span>
+          <span>${announcementStatus(item)}・${period(item)}</span></div>
+        <h3>${esc(item.title)}</h3><p>${esc(item.body)}</p>
+      </article>`).join('')||'<div class="empty">記録はありません</div>';
+    markUpdated();
+  }catch(error){
+    if(version===announcementVersion)failure($('announcementList'),error,loadAnnouncements);
+  }
 }
-
-function renderAnnouncements(){
-  if(!state.announcements.length){$('announcementList').innerHTML='<div class="empty">お知らせはまだありません</div>';return}
-  const scopeLabels={all:'全ユーザー',student:'Student',general:'General',team_admin:'チーム管理者',team:'指定チーム'};
-  const statusLabels={draft:'下書き',published:'公開中',archived:'終了'};
-  $('announcementList').innerHTML=state.announcements.map(item=>`<article class="announcement-item"><div class="announcement-item-head"><span>${esc(scopeLabels[item.scope]||item.scope)}${item.teamName?`・${esc(item.teamName)}`:''}</span><span>${esc(statusLabels[item.status]||item.status)}・${esc(formatDateTime(item.startsAt))}</span></div><h3>${esc(item.title)}</h3><p>${esc(item.body)}</p></article>`).join('');
+function announcementData(){
+  return {
+    scope:'all',teamId:'',
+    title:$('announcementTitle').value.trim(),
+    body:$('announcementBody').value.trim(),
+    priority:$('announcementPriority').value,
+    status:$('announcementStatus').value,
+    startsAt:toInstant($('announcementStartsAt').value),
+    expiresAt:toInstant($('announcementExpiresAt').value),
+    actionLabel:$('announcementActionLabel').value.trim(),
+    actionUrl:$('announcementActionUrl').value.trim()
+  };
+}
+function previewAnnouncement(){
+  const item=announcementData();
+  const invalidPeriod=item.expiresAt&&Date.parse(item.expiresAt)<=(item.startsAt?Date.parse(item.startsAt):Date.now());
+  const invalidLink=item.actionUrl&&!/^https?:\/\//i.test(item.actionUrl);
+  const error=invalidPeriod?'終了日時は開始日時より後に設定してください。':invalidLink?'リンクは https または http を使用してください。':'';
+  $('announcementError').textContent=error;
+  const label={urgent:'重要なお知らせ',important:'お知らせ',normal:'KEIKOからのお知らせ'}[item.priority];
+  $('announcementPreview').innerHTML=`
+    <div class="eyebrow">利用者ホームのプレビュー</div>
+    <small>全KEIKOユーザー ｜ ${period(item)}</small>
+    <div class="entry"><b>${label}</b><h3>${esc(item.title||'タイトル')}</h3><p>${esc(item.body||'本文')}</p>
+      ${item.actionUrl?`<strong>${esc(item.actionLabel||'詳しく見る')} →</strong><br><small>${esc(item.actionUrl)}</small>`:''}
+    </div>
+    <small>${item.status==='published'?'公開期間中に表示されます。':'この状態では配信されません。'}</small>`;
+  const publish=item.status==='published';
+  $('announcementSubmitButton').classList.toggle('hidden',!publish);
+  $('announcementSaveButton').classList.toggle('hidden',publish);
+  $('announcementSaveButton').textContent=item.status==='archived'?'終了状態で保存':'下書きを保存';
+  for(const button of [$('announcementSubmitButton'),$('announcementSaveButton')]){
+    button.disabled=!!error||savingAnnouncement||!item.title||!item.body;
+  }
+  return error?null:item;
 }
 
 async function submitAnnouncement(event){
   event.preventDefault();
-  if(!isOperatorMode())return;
-  const status=$('announcementStatus').value;
-  if(status==='published'&&!window.confirm('全てのKEIKOユーザーのホームへ公開します。よろしいですか？'))return;
-  const button=$('announcementSubmitButton');button.disabled=true;button.textContent=status==='published'?'全ユーザーへ公開中...':'保存中...';
+  if(!isOperatorMode()||savingAnnouncement)return;
+  const item=previewAnnouncement();
+  if(!item||!item.title||!item.body)return;
+  if(item.status==='published'){
+    if(event.submitter!==$('announcementSubmitButton'))return;
+    if(!window.confirm(`全てのKEIKOユーザーのホームへ公開します。\n対象：全KEIKOユーザー\n${item.title}\n${period(item)}\nよろしいですか？`))return;
+  }
+  savingAnnouncement=true;
+  $('announcementForm').inert=true;
+  $('announcementResult').textContent='保存中…';
   try{
-    await request('saveAdminAnnouncement',{
-      scope:'all',
-      teamId:'',
-      title:$('announcementTitle').value.trim(),
-      body:$('announcementBody').value.trim(),
-      priority:$('announcementPriority').value,
-      status:$('announcementStatus').value,
-      startsAt:$('announcementStartsAt').value?new Date($('announcementStartsAt').value).toISOString():'',
-      expiresAt:$('announcementExpiresAt').value?new Date($('announcementExpiresAt').value).toISOString():'',
-      actionLabel:$('announcementActionLabel').value.trim(),
-      actionUrl:$('announcementActionUrl').value.trim(),
-    });
+    await request('saveAdminAnnouncement',item);
     $('announcementForm').reset();
-    $('announcementPriority').value='normal';
-    $('announcementStatus').value='published';
-    toast(status==='published'?'全KEIKOユーザーへお知らせを公開しました':status==='draft'?'お知らせを下書き保存しました':'終了状態で保存しました');
+    $('announcementResult').textContent=item.status==='published'?'公開設定を保存しました。':item.status==='draft'?'下書きを保存しました。':'終了状態で保存しました。';
+  }catch(error){
+    $('announcementStatus').value='draft';
+    $('announcementResult').textContent='保存を確認できませんでした。再送する前に下の一覧を確認してください。';
+  }finally{
     await loadAnnouncements();
-  }catch(error){toast(error.message||'お知らせを保存できませんでした')}
-  finally{button.disabled=false;updateAnnouncementSubmitLabel()}
-}
-
-function updateAnnouncementSubmitLabel(){
-  const status=$('announcementStatus').value;
-  $('announcementSubmitButton').textContent=status==='published'?'全ユーザーへ公開':status==='draft'?'下書きを保存':'終了状態で保存';
+    savingAnnouncement=false;
+    $('announcementForm').inert=false;
+    previewAnnouncement();
+  }
 }
 
 function assignedHome(refresh=false){
@@ -763,7 +884,6 @@ async function refreshView(){
   button.disabled=true;
   $('pageError').replaceChildren();
   try{
-    if(view==='announcements')return await loadAnnouncements();
     const access=await request('getAdminAccess');
     if(version!==overviewVersion)return;
     requireAccess(access);
@@ -773,6 +893,7 @@ async function refreshView(){
       location.reload();
       return;
     }
+    if(view==='announcements')return await loadAnnouncements();
     const overview=await request('getAdminOverview');
     if(version!==overviewVersion||depth)return;
     renderOverview(overview);
@@ -819,7 +940,12 @@ function toast(message){$('toast').textContent=message;$('toast').classList.add(
 
 $('loginForm').addEventListener('submit',login);
 $('announcementForm').addEventListener('submit',submitAnnouncement);
-$('announcementStatus').addEventListener('change',updateAnnouncementSubmitLabel);
+$('announcementForm').addEventListener('input',()=>{
+  $('announcementResult').textContent='';
+  previewAnnouncement();
+});
+$('announcementForm').addEventListener('change',previewAnnouncement);
+previewAnnouncement();
 $('logoutButton').addEventListener('click',()=>{clearAdminSession();location.reload()});
 $('refreshButton').onclick=refreshView;
 $('allTeams').onclick=()=>showView('teams');
@@ -846,7 +972,17 @@ $('prevButton').addEventListener('click',()=>{state.offset=Math.max(0,state.offs
 $('nextButton').addEventListener('click',()=>{state.offset+=PAGE_SIZE;loadUsers()});
 $('closeDrawer').addEventListener('click',closeDrawer);
 $('drawerBackdrop').addEventListener('click',event=>{if(event.target===$('drawerBackdrop'))closeDrawer()});
-document.addEventListener('keydown',event=>{if(event.key==='Escape')closeDrawer()});
+document.addEventListener('keydown',event=>{
+  if(!depth)return;
+  if(event.key==='Escape')closeDrawer();
+  if(event.key!=='Tab')return;
+  const stops=[...$('drawer').querySelectorAll('button:enabled,select:enabled,summary')].filter(e=>e.getClientRects().length&&!e.closest('[inert]'));
+  const first=stops[0],last=stops.at(-1);
+  if(document.activeElement===(event.shiftKey?first:last)||!$('drawer').contains(document.activeElement)){
+    event.preventDefault();
+    (event.shiftKey?last:first)?.focus();
+  }
+});
 document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>showView(button.dataset.view)));
 
 $('loginRetry').onclick=startAdmin;
