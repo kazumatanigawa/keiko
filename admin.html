@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>KEIKO Admin OS</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -41,7 +41,7 @@ button{cursor:pointer}
 .topbar h1{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-size:clamp(28px,4vw,44px);font-weight:800;letter-spacing:.01em}
 .topbar p{font-size:12px;color:var(--ink-soft);margin-top:8px}
 .sync-state{font-size:11px;color:var(--ink-soft);white-space:nowrap}
-.metric-grid{display:grid;grid-template-columns:repeat(5,minmax(130px,1fr));gap:12px}
+.metric-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .metric{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:0 8px 28px rgba(23,32,31,.05)}
 .metric-label{font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--ink-soft)}
 .metric-value{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-size:32px;font-weight:800;margin-top:7px}
@@ -50,12 +50,12 @@ button{cursor:pointer}
 .workspace-head{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 22px;border-bottom:1px solid var(--line)}
 .workspace-title{font-size:16px;font-weight:900}
 .workspace-sub{font-size:11px;color:var(--ink-soft);margin-top:4px}
-.toolbar{display:grid;grid-template-columns:minmax(190px,1fr) 220px 140px auto;gap:9px;padding:14px 22px;background:#f9f6ef;border-bottom:1px solid var(--line)}
+.toolbar{display:grid;grid-template-columns:minmax(0,1fr) 28% 22% auto;gap:9px;padding:14px 22px;background:#f9f6ef;border-bottom:1px solid var(--line)}
 .toolbar input,.toolbar select{padding:10px 11px;font-size:12px}
 .table-wrap{overflow:auto}
-table{width:100%;border-collapse:collapse;min-width:880px}
-th{padding:11px 16px;background:#f4f1e9;color:var(--ink-soft);font-size:10px;letter-spacing:.07em;text-align:left;white-space:nowrap}
-td{padding:14px 16px;border-top:1px solid #ece7dc;font-size:12px;vertical-align:middle}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{padding:11px 10px;background:#f4f1e9;color:var(--ink-soft);font-size:10px;letter-spacing:.07em;text-align:left;white-space:nowrap}
+td{padding:14px 10px;border-top:1px solid #ece7dc;font-size:12px;vertical-align:middle}
 tbody tr{transition:background .15s}
 tbody tr:hover{background:#fff8eb}
 .user-button{border:0;background:none;color:var(--ink);font-weight:900;text-align:left}
@@ -86,7 +86,7 @@ tbody tr:hover{background:#fff8eb}
 .drawer-backdrop.show .drawer{transform:translateX(0)}
 .drawer-head{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;gap:16px;padding:22px 24px;background:rgba(244,241,233,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .drawer-head h2{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-size:25px}
-.close-button{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:#fff;font-size:18px}
+.close-button{flex:none;align-self:center;padding:0 14px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--red);font-size:14px;font-weight:700}
 .drawer-body{padding:22px 24px 50px}
 .profile-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .profile-item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
@@ -130,7 +130,107 @@ tbody tr:hover{background:#fff8eb}
 .toast{position:fixed;left:50%;bottom:24px;z-index:100;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:#fff;border-radius:999px;padding:11px 17px;font-size:11px;transition:.2s;pointer-events:none}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:1050px){.metric-grid{grid-template-columns:repeat(3,1fr)}.toolbar{grid-template-columns:1fr 1fr}.app-shell{grid-template-columns:210px minmax(0,1fr)}}
-@media(max-width:720px){.app-shell{display:block}.sidebar{position:relative;height:auto;padding:18px}.nav{display:flex;margin-top:14px;overflow:auto}.nav-button{white-space:nowrap}.sidebar-footer{display:flex;align-items:center;justify-content:space-between;margin-top:16px}.main{padding:22px 14px 45px}.topbar{align-items:flex-start}.metric-grid{grid-template-columns:1fr 1fr}.toolbar{grid-template-columns:1fr}.workspace-head{align-items:flex-start}.profile-grid,.detail-metrics{grid-template-columns:1fr 1fr}.log-columns{grid-template-columns:1fr}.drawer{width:100%}}
+body{overflow-wrap:anywhere}
+button,input,select,textarea,.field,.announcement-item,.entry,.profile-item{min-width:0;max-width:100%}
+button,summary,select{min-height:44px}
+button{color:inherit}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.sync-state,.activity,.activity-counts{display:flex;align-items:center;gap:12px}
+.secondary,#refreshButton{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--red);padding:0 14px;font-size:13px;font-weight:700}
+.metric:first-child{background:var(--ink);color:white;border-color:var(--ink)}
+.metric:first-child :is(.metric-label,.metric-note){color:#eed69c}
+.metric-label,.metric-note,.workspace-sub,.pill,.kana,.status-dot,.profile-key,.section-order,.detail-pagination,.entry-top,.pagination,.team-stats,.team-open,.count-button{font-size:12px}
+.activity{width:100%;text-align:left;background:transparent;border:none;border-bottom:1px solid var(--line);padding:18px 22px;font-size:15px}
+.activity:hover{background:#faf6ee}
+.activity-counts{margin-left:auto;color:var(--ink-soft);font-size:13px;gap:24px}
+.activity::after{content:"›";font-size:24px;color:var(--red)}
+#assigned label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+#teamPicker{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:17px;font-weight:800;margin-bottom:12px}
+#assigned{max-width:960px}
+.log-link{display:flex;gap:8px;align-items:center;text-align:left;background:none;border:none;width:100%;color:var(--ink-soft);font-size:14px}
+.log-preview{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.65}
+.log-link::after{content:'›';margin-left:auto;color:var(--red);font-size:24px}
+.log-entry{padding:10px 16px 14px}
+.log-entry .entry-top{gap:4px 12px;justify-content:start}
+.log-entry .entry-author{font-size:16px;margin-right:auto}
+.log-entry .pill{margin:0}
+.log-link:hover .log-preview{text-decoration:underline}
+#drawerTitle{max-height:25dvh;overflow:auto}
+@media(max-width:360px){
+  .sidebar-footer .operator-name{display:none}
+  .topbar .sync-state span{font-size:10px}
+  .topbar #pageTitle{font-size:21px}
+}
+.tab{font-size:14px;flex:1;padding:10px 4px}
+.log-box,.entry-body,.entry-title,.profile-value,.entry-author{font-size:15px}
+.log-box{white-space:pre-wrap}
+.entry-author{padding-right:10px}
+.entry-top,.team-stats{flex-wrap:wrap;align-items:center}
+summary{cursor:pointer;line-height:44px;font-size:14px;font-weight:700}
+.drawer{overscroll-behavior:contain}
+body:has(.drawer-backdrop.show){overflow:hidden;position:fixed;width:100%}
+.drawer-head{align-items:center}
+th:first-child,th:nth-child(3){width:19%}
+th:nth-child(4),th:last-child{width:10%}
+@media(max-width:1150px){
+  .table-wrap{overflow:visible;background:var(--paper)}
+  table,tbody{display:block}
+  thead{display:none}
+  #userRows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:10px;padding:10px}
+  tbody tr{display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:12px 15px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+  td{display:block;padding:0;border:0;font-size:14px;min-width:0}
+  td:nth-child(2),td:nth-child(5){text-align:right}
+  td:nth-child(3),td:nth-child(6),td[colspan]{grid-column:1/-1}
+  td:nth-child(6){font-size:12px;color:var(--ink-soft);margin-top:8px;border-top:1px solid var(--line);padding-top:10px}
+  td:nth-child(6)::before{content:'最終活動　'}
+  td:nth-child(7){grid-area:1/2;text-align:right}
+  td:nth-child(2){grid-area:2/2}
+  td:nth-child(3){grid-area:2/1}
+  .user-button{font-size:17px;color:var(--red)}
+  .count-button{font-size:14px}
+}
+
+@media(max-width:720px){
+  .app-shell{display:block}
+  .sidebar{position:relative;height:auto;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center}
+  .brand{font-size:20px}
+  .brand-sub,.topbar .eyebrow{display:none}
+  .admin-mark{margin:0;font-size:11px;padding:4px 8px}
+  .sidebar-footer{border:0;padding:0;display:flex;align-items:center;gap:8px;min-width:0}
+  .operator-name{margin:0;max-width:19vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .ghost-button{padding:6px;white-space:nowrap}
+  .nav{grid-column:1/-1;grid-row:2;margin:0;display:flex;gap:0}
+  .nav-button{flex:1;text-align:center;font-size:13px;padding:8px 0}
+  .main{padding:18px max(12px,env(safe-area-inset-right)) calc(35px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+  .topbar{gap:5px;align-items:start;margin-bottom:16px;position:relative}
+  .topbar h1{font-size:24px;line-height:44px}
+  .sync-state{position:absolute;right:0;top:0;gap:6px}
+  #refreshButton{padding:0 9px}
+  .metric-grid,.profile-grid,.detail-metrics,.toolbar{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .metric,.detail-metric{padding:12px}
+  .metric-value{font-size:26px;margin:0}
+  .metric:first-child{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;align-items:center;padding:14px 18px}
+  .metric:first-child .metric-value{grid-area:1/2/3/3;font-size:34px}
+  .metric:first-child .metric-label{font-size:15px;color:white}
+  .metric-note{margin-top:0}
+  .workspace{margin-top:14px;border-radius:15px}
+  .workspace-head,.toolbar,.pagination,.team-grid,.activity,.announcement-editor,.announcement-list{padding:12px;gap:8px}
+  .activity{display:grid;grid-template-columns:1fr auto}
+  .activity-counts{margin:0;gap:14px;font-size:12px;flex-wrap:wrap}
+  .activity::after{grid-area:1/2/3/3}
+  .secondary{font-size:12px;padding:0 9px}
+  .toolbar input,.toolbar button{grid-column:1/-1}
+  .toolbar input,.toolbar select,.announcement-editor textarea,.role-editor select{font-size:16px}
+  .announcement-editor,.log-columns{grid-template-columns:minmax(0,1fr)}
+  .drawer{width:100%}
+  .drawer-head{padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+  .drawer-head h2{font-size:21px}
+  .drawer-body{padding:12px 12px calc(32px + env(safe-area-inset-bottom))}
+  .tabs{margin-top:10px}
+  .tab{font-size:13px}
+  .entry{padding:12px}
+  .role-editor button,.announcement-item p{font-size:14px}
+}
 </style>
 </head>
 <body>
@@ -152,18 +252,30 @@ tbody tr:hover{background:#fff8eb}
     <div class="brand">KEIKO™︎</div><div class="brand-sub">ADMINISTRATION OS</div>
     <div class="admin-mark" id="adminModeMark">● ACCESS CHECK</div>
     <nav class="nav">
-      <button class="nav-button active" data-view="users" id="usersNavButton">ユーザー管理</button>
-      <button class="nav-button" data-view="teams">チーム一覧</button>
-      <button class="nav-button operator-only-nav" data-view="announcements">運営からのお知らせ</button>
+      <button class="nav-button active" data-view="home" id="homeNavButton">利用状況</button>
+      <button class="nav-button" data-view="users" id="usersNavButton">ユーザー管理</button>
+      <button class="nav-button operator-only-nav" data-view="teams">チーム一覧</button>
+      <button class="nav-button operator-only-nav" data-view="announcements">お知らせ</button>
     </nav>
     <div class="sidebar-footer"><div class="operator-name" id="operatorName">運営者</div><button class="ghost-button" id="logoutButton">ログアウト</button></div>
   </aside>
   <main class="main">
-    <header class="topbar"><div><div class="eyebrow">KEIKO CONTROL CENTER</div><h1 id="pageTitle">全体を、ひとつの視界に。</h1><p id="pageDescription">ユーザーの成長記録とチームの動きを横断して確認します。</p></div><div class="sync-state" id="syncState">接続中...</div></header>
-    <section class="metric-grid" id="metrics"></section>
-    <section class="workspace" id="usersView">
-      <div class="workspace-head"><div><div class="workspace-title">ユーザー一覧</div><div class="workspace-sub" id="userCount">読み込み中</div></div><button class="primary-button" id="refreshButton">最新情報に更新</button></div>
-      <div class="toolbar"><input id="searchInput" type="search" placeholder="名前で検索"><select id="teamFilter"><option value="">すべてのチーム</option></select><select id="statusFilter"><option value="">すべての状態</option><option value="active">利用中</option><option value="inactive">停止</option><option value="suspended">保留</option></select><button class="primary-button" id="searchButton">検索</button></div>
+    <header class="topbar"><div><div class="eyebrow">KEIKO CONTROL CENTER</div><h1 id="pageTitle">利用状況</h1><p id="pageDescription">ユーザーの成長記録とチームの動きを横断して確認します。</p></div><div class="sync-state"><span id="syncState" role="status"></span><button id="refreshButton">更新</button></div></header>
+    <section id="homeView">
+      <div class="metric-grid" id="metrics"></div>
+      <section id="recentTeams" class="workspace">
+        <div class="workspace-head"><h2 class="workspace-title">最近のチーム活動</h2><button class="secondary" id="allTeams">すべて見る →</button></div>
+        <div id="activityList"></div>
+      </section>
+      <section id="assigned" class="hidden">
+        <label for="teamPicker">担当チーム</label>
+        <select id="teamPicker"></select>
+        <div id="assignedBody"></div>
+      </section>
+    </section>
+    <section class="workspace hidden" id="usersView">
+      <div class="workspace-head"><div><div class="workspace-title">ユーザー一覧</div><div class="workspace-sub" id="userCount">読み込み中</div></div><button class="secondary" id="clearFilters">条件をクリア</button></div>
+      <div class="toolbar"><input id="searchInput" aria-label="名前で検索" type="search" placeholder="名前で検索"><select id="teamFilter" aria-label="所属チーム"><option value="">すべてのチーム</option></select><select id="statusFilter" aria-label="状態"><option value="">すべての状態</option><option value="active">利用中</option><option value="inactive">停止</option><option value="suspended">保留</option></select><button class="primary-button" id="searchButton">検索</button></div>
       <div class="table-wrap"><table><thead><tr><th>ユーザー</th><th>区分</th><th>所属</th><th>稽古ログ</th><th>ノート</th><th>最終活動</th><th>状態</th></tr></thead><tbody id="userRows"></tbody></table><div class="loading" id="userLoading">ユーザー情報を読み込んでいます...</div></div>
       <div class="pagination"><span id="pageInfo">0件</span><div><button id="prevButton">前へ</button> <button id="nextButton">次へ</button></div></div>
     </section>
@@ -187,8 +299,8 @@ tbody tr:hover{background:#fff8eb}
   </main>
 </div>
 
-<div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle"><div class="drawer-head"><div><div class="eyebrow" id="drawerEyebrow">USER DETAIL</div><h2 id="drawerTitle">ユーザー詳細</h2></div><button class="close-button" id="closeDrawer" aria-label="閉じる">×</button></div><div class="drawer-body" id="drawerBody"><div class="loading">読み込み中...</div></div></aside></div>
-<div class="toast" id="toast"></div>
+<div class="drawer-backdrop" id="drawerBackdrop" inert aria-hidden="true"><aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle"><div class="drawer-head"><div><div class="eyebrow" id="drawerEyebrow">USER DETAIL</div><h2 id="drawerTitle">ユーザー詳細</h2></div><button class="close-button" id="closeDrawer" >← 戻る</button></div><div class="drawer-body" id="drawerBody"><div class="loading">読み込み中...</div></div></aside></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 const SUPABASE_URL='https://iablkvlcjzgigkiypyhy.supabase.co';
@@ -199,9 +311,12 @@ const REFRESH_TOKEN_KEY='taiko_refresh_token';
 const TOKEN_EXPIRES_AT_KEY='taiko_token_expires_at';
 const PAGE_SIZE=50;
 const TEAM_PAGE_SIZE=50;
-const state={access:null,overview:null,users:[],total:0,offset:0,loading:false,detailMode:'user',activeDetail:null,activeTab:'logs',activeTeamId:'',teamSection:'logs',teamOffset:0,teamDetail:null,announcements:[]};
+const state={access:null,overview:null,users:[],total:0,offset:0,view:'home',activeDetail:null,activeTab:'logs',activeTeamId:'',teamSection:'logs',teamOffset:0,teamDetail:null,announcements:[]};
 let refreshPromise=null;
 let searchTimer=null;
+let searchVersion=0;
+let teamVersion=0;
+let teams=[];
 
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -250,13 +365,12 @@ async function startAdmin(){
   $('syncState').textContent='Supabaseに接続中...';
   state.access=await request('getAdminAccess');
   applyAdminAccess();
-  const [overview]=await Promise.all([request('getAdminOverview'),loadUsers()]);
-  state.overview=overview;
+  state.overview=await request('getAdminOverview');
   renderOverview();
   $('operatorName').textContent=localStorage.getItem('taiko_name')||(isOperatorMode()?'KEIKO運営者':'チーム管理者');
   $('loginScreen').classList.add('hidden');$('appShell').classList.remove('hidden');
   $('syncState').textContent=`最終更新 ${new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})}`;
-  if(!isOperatorMode())showView('teams');
+  showView('home');
 }
 
 async function login(event){
@@ -274,31 +388,64 @@ async function login(event){
 function isOperatorMode(){return state.access?.accessMode==='operator'}
 function applyAdminAccess(){
   const operator=isOperatorMode();
-  $('adminModeMark').textContent=operator?'● OPERATOR MODE':'● TEAM ADMIN MODE';
-  $('usersNavButton').textContent=operator?'ユーザー管理':'チームメンバー';
-  document.querySelectorAll('.operator-only-nav').forEach(element=>element.classList.toggle('hidden',!operator));
-  const teams=Array.isArray(state.access?.teams)?state.access.teams:[];
-  if(!operator&&teams.length)$('pageDescription').textContent=`${teams.map(team=>team.teamName).join(' / ')}の公開ログとノートを確認します。`;
+  const mode=operator?'OPERATOR MODE':'TEAM ADMIN MODE';
+  $('adminModeMark').title=mode;
+  $('adminModeMark').textContent=operator?'運営者':'チーム管理者';
+  $('homeNavButton').textContent=operator?'利用状況':'稽古ログ';
+  $('usersNavButton').textContent=operator?'ユーザー':'メンバー';
+  document.querySelectorAll('.operator-only-nav,#metrics,#recentTeams').forEach(element=>element.classList.toggle('hidden',!operator));
+  $('assigned').classList.toggle('hidden',operator);
 }
 
 async function loadUsers(reset=false){
-  if(state.loading)return;
+  clearTimeout(searchTimer);
+  const version=++searchVersion;
   if(reset)state.offset=0;
-  state.loading=true;$('userLoading').classList.remove('hidden');$('userRows').innerHTML='';
+  $('prevButton').disabled=$('nextButton').disabled=true;$('userLoading').classList.remove('hidden');$('userRows').innerHTML='';
   try{
     const result=await request('searchAdminUsers',{query:$('searchInput').value.trim(),teamId:$('teamFilter').value,status:$('statusFilter').value,limit:PAGE_SIZE,offset:state.offset});
+    if(version!==searchVersion)return;
     state.users=Array.isArray(result.users)?result.users:[];state.total=Number(result.total||0);renderUsers();
-  }finally{state.loading=false;$('userLoading').classList.add('hidden')}
+  }catch(error){
+    if(version!==searchVersion)return;
+    $('userCount').textContent='取得できませんでした';
+    $('pageInfo').textContent='';
+    $('userRows').innerHTML='<tr><td colspan="7"><div class="empty">ユーザーの読み込みに失敗しました。<button class="secondary" id="retryUsers">再試行</button></div></td></tr>';
+    $('retryUsers').onclick=()=>loadUsers();
+  }finally{if(version===searchVersion)$('userLoading').classList.add('hidden')}
 }
 
 function renderOverview(){
   const summary=state.overview?.summary||{};
-  const cards=isOperatorMode()
-    ?[['利用中ユーザー',summary.activeUsers,'登録済み'],['チーム',summary.activeTeams,'個人チームを除く'],['稽古ログ',summary.practiceLogs,'累計'],['ノート',summary.activeNotes,'公開中'],['直近7日の記録',summary.logsLast7Days,'新しい活動']]
-    :[['担当メンバー',summary.activeUsers,'担当チーム内'],['担当チーム',summary.activeTeams,'割り当て済み'],['稽古ログ',summary.practiceLogs,'チーム公開のみ'],['ノート',summary.activeNotes,'チーム公開のみ'],['直近7日の記録',summary.logsLast7Days,'新しい活動']];
+  const operator=isOperatorMode();
+  const assignedIds=new Set(state.access.teams?.map(team=>team.teamId));
+  teams=(state.overview.teams||[]).filter(team=>operator||assignedIds.has(team.teamId));
+  const options=teams.map(team=>`<option value="${esc(team.teamId)}">${esc(team.teamName)}</option>`).join('');
+  const filter=$('teamFilter').value;
+  $('teamFilter').innerHTML='<option value="">すべてのチーム</option>'+options;
+  if(teams.some(team=>team.teamId===filter))$('teamFilter').value=filter;
+  if(!operator){
+    ++teamVersion;
+    $('teamPicker').innerHTML=options;
+    $('teamPicker').disabled=teams.length<2;
+    if(teams.some(team=>team.teamId===state.activeTeamId))$('teamPicker').value=state.activeTeamId;
+    return;
+  }
+  const cards=[
+    ['直近7日の稽古ログ',summary.logsLast7Days,'新規登録数'],
+    ['利用中ユーザー',summary.activeUsers,'利用中のアカウント'],
+    ['チーム',summary.activeTeams,'個人チームを除く'],
+    ['稽古ログ',summary.practiceLogs,'累計'],
+    ['ノート',summary.activeNotes,'公開中']
+  ];
   $('metrics').innerHTML=cards.map(([label,value,note])=>`<article class="metric"><div class="metric-label">${esc(label)}</div><div class="metric-value">${number(value)}</div><div class="metric-note">${esc(note)}</div></article>`).join('');
-  const teams=Array.isArray(state.overview?.teams)?state.overview.teams:[];
-  $('teamFilter').innerHTML='<option value="">すべてのチーム</option>'+teams.map(team=>`<option value="${esc(team.teamId)}">${esc(team.teamName)}</option>`).join('');
+  const lastActivity=team=>Date.parse(team.latestActivityAt)||0;
+  const recent=teams.filter(lastActivity).sort((a,b)=>lastActivity(b)-lastActivity(a)).slice(0,5);
+  $('activityList').innerHTML=recent.map(team=>`
+    <button class="activity" data-team-id="${esc(team.teamId)}">
+      <span><strong>${esc(team.teamName)}</strong><span class="kana" style="display:block">最終活動　${esc(formatDateTime(team.latestActivityAt))}</span></span>
+      <span class="activity-counts"><span>メンバー ${number(team.memberCount)}</span><span>ログ ${number(team.logCount)}</span><span>ノート ${number(team.noteCount)}</span></span>
+    </button>`).join('')||'<div class="empty">活動のあるチームはありません</div>';
   $('teamGrid').innerHTML=teams.length?teams.map(team=>`<button class="team-card" data-team-id="${esc(team.teamId)}" aria-label="${esc(team.teamName)}の稽古ログとノートを見る"><div class="team-name">${esc(team.teamName)}</div><div><span class="pill ${esc(team.teamType)}">${team.teamType==='student'?'学校の部活':'一般'}</span></div><div class="team-stats"><span>メンバー ${number(team.memberCount)}</span><span>ログ ${number(team.logCount)}</span><span>ノート ${number(team.noteCount)}</span></div><div class="kana">最終活動 ${esc(formatDateTime(team.latestActivityAt))}</div><div class="team-open">稽古ログ・ノートを見る →</div></button>`).join(''):'<div class="empty">チームがありません</div>';
   document.querySelectorAll('[data-team-id]').forEach(button=>button.addEventListener('click',()=>openTeam(button.dataset.teamId)));
 }
@@ -306,7 +453,7 @@ function renderOverview(){
 function regularTeams(user){return(Array.isArray(user.teams)?user.teams:[]).filter(team=>!team.isPersonal)}
 function renderUsers(){
   $('userCount').textContent=`条件に一致するユーザー ${number(state.total)}人`;
-  $('userRows').innerHTML=state.users.map(user=>{const teams=regularTeams(user);return`<tr><td><button class="user-button" data-user-id="${esc(user.userId)}">${esc(user.displayName||'名前未設定')}</button><div class="kana">${esc(`${user.lastNameKana||''} ${user.firstNameKana||''}`.trim())}</div></td><td><span class="pill ${esc(user.userType)}">${user.userType==='student'?'Student':'General'}</span>${user.appRole==='operator'?'<span class="pill operator">運営者</span>':''}</td><td>${teams.length?teams.map(team=>`<span class="pill">${esc(team.teamName)}</span>`).join(''):'<span class="kana">個人利用</span>'}</td><td>${number(user.practiceLogCount)}</td><td><button class="count-button" data-user-notes-id="${esc(user.userId)}" aria-label="${esc(user.displayName||'このユーザー')}のノートを見る">${number(user.noteCount)}件を見る</button><div class="kana">コメント ${number(user.commentCount)}</div></td><td>${esc(formatDateTime(user.latestActivityAt))}</td><td><span class="status-dot ${esc(user.status)}">${user.status==='active'?'利用中':esc(user.status)}</span></td></tr>`}).join('');
+  $('userRows').innerHTML=state.users.map(user=>{const teams=regularTeams(user);return`<tr><td><button class="user-button" data-user-id="${esc(user.userId)}">${esc(user.displayName||'名前未設定')}</button><div class="kana">${esc(`${user.lastNameKana||''} ${user.firstNameKana||''}`.trim())}</div></td><td><span class="pill ${esc(user.userType)}">${user.userType==='student'?'Student':'General'}</span>${user.appRole==='operator'?'<span class="pill operator">運営者</span>':''}</td><td>${teams.length?teams.map(team=>`<span class="pill">${esc(team.teamName)}</span>`).join(''):'<span class="kana">個人利用</span>'}</td><td><button class="count-button" data-user-id="${esc(user.userId)}">ログ ${number(user.practiceLogCount)}件</button></td><td><button class="count-button" data-user-notes-id="${esc(user.userId)}" aria-label="${esc(user.displayName||'このユーザー')}のノートを見る">ノート ${number(user.noteCount)}件</button><div class="kana">コメント ${number(user.commentCount)}</div></td><td>${esc(formatDateTime(user.latestActivityAt))}</td><td><span class="status-dot ${esc(user.status)}">${esc(userStatusLabel(user.status))}</span></td></tr>`}).join('');
   if(!state.users.length)$('userRows').innerHTML='<tr><td colspan="7"><div class="empty">条件に一致するユーザーはいません</div></td></tr>';
   $('pageInfo').textContent=`${state.total?state.offset+1:0}〜${Math.min(state.offset+PAGE_SIZE,state.total)} / ${number(state.total)}件`;
   $('prevButton').disabled=state.offset===0;$('nextButton').disabled=state.offset+PAGE_SIZE>=state.total;
@@ -314,18 +461,89 @@ function renderUsers(){
   document.querySelectorAll('[data-user-notes-id]').forEach(button=>button.addEventListener('click',()=>openUser(button.dataset.userNotesId,'notes')));
 }
 
+// Keep personal data out of history. Each entry holds only its position in this page's stack.
+history.scrollRestoration='manual';
+const pageKey=Date.now();
+const layers=[];
+let depth=0,backPending=false;
+history.replaceState({pageKey,depth},'');
+
+function saveLayer(){
+  if(!depth)return;
+  const layer=layers[depth-1];
+  layer.scroll=$('drawer').scrollTop;
+  layer.title=$('drawerTitle').textContent;
+  layer.label=$('drawerEyebrow').textContent;
+  layer.nodes=[...$('drawerBody').childNodes];
+}
+
+function showLayer(next){
+  saveLayer();
+  if(!depth&&next){
+    document.body.style.top=`-${window.scrollY}px`;
+    $('appShell').inert=true;
+  }
+  const leaving=layers[depth-1];
+  depth=next;
+  $('drawerBackdrop').classList.toggle('show',!!depth);
+  $('drawerBackdrop').inert=!depth;
+  $('drawerBackdrop').setAttribute('aria-hidden',String(!depth));
+  if(depth){
+    const layer=layers[depth-1];
+    $('drawerBody').replaceChildren(...layer.nodes);
+    $('drawerTitle').textContent=layer.title;
+    $('drawerEyebrow').textContent=layer.label;
+    $('drawer').scrollTop=layer.scroll;
+    $('closeDrawer').focus({preventScroll:true});
+  }else{
+    $('drawerBody').replaceChildren();
+    $('appShell').inert=false;
+    const scroll=-parseFloat(document.body.style.top);
+    document.body.style.top='';
+    window.scrollTo(0,scroll);
+  }
+  if(leaving?.trigger?.isConnected&&!leaving.trigger.closest('[inert]'))leaving.trigger.focus({preventScroll:true});
+}
+
+function pushDrawer(kind,title){
+  layers.splice(depth,Infinity,{kind,title,label:{user:'ユーザー詳細',team:'チーム詳細',log:'稽古ログ'}[kind],scroll:0,nodes:[],trigger:document.activeElement});
+  history.pushState({pageKey,depth:depth+1},'');
+  showLayer(depth+1);
+}
+
+function closeDrawer(){
+  if(!depth||backPending)return;
+  backPending=true;
+  history.back();
+}
+window.addEventListener('popstate',event=>{
+  backPending=false;
+  const next=event.state?.pageKey===pageKey?event.state.depth:0;
+  if(next===depth||next>layers.length)return;
+  const pending=layers[depth-1]?.pending;
+  showLayer(next);
+  if(pending)layers.length=depth;
+});
+
 async function openUser(userId,initialTab='logs'){
-  state.detailMode='user';$('drawerEyebrow').textContent='USER DETAIL';
-  $('drawerBackdrop').classList.add('show');$('drawerBackdrop').setAttribute('aria-hidden','false');$('drawerBody').innerHTML='<div class="loading">ユーザー情報を読み込んでいます...</div>';
-  try{const detail=await request('getAdminUserDetail',{userId,limit:100});state.activeDetail=detail;state.activeTab=initialTab;renderDetail()}
-  catch(error){$('drawerBody').innerHTML=`<div class="empty">${esc(error.message)}</div>`}
+  pushDrawer('user','ユーザー詳細');
+  const layer=layers[depth-1];
+  layer.pending=true;
+  $('drawerBody').innerHTML='<div class="loading">ユーザー情報を読み込んでいます...</div>';
+  try{
+    const detail=await request('getAdminUserDetail',{userId,limit:100});
+    if(layer!==layers[depth-1])return;
+    state.activeDetail=detail;state.activeTab=initialTab;renderDetail();
+  }catch(error){
+    if(layer===layers[depth-1])$('drawerBody').innerHTML=`<div class="empty">${esc(error.message)}</div>`;
+  }finally{layer.pending=false}
 }
 
 function renderDetail(){
   const detail=state.activeDetail,profile=detail.profile||{},student=detail.studentProfile||{},general=detail.generalProfile||{},teams=Array.isArray(detail.teams)?detail.teams:[];
   $('drawerTitle').textContent=profile.displayName||'ユーザー詳細';
-  const info=[['氏名',`${profile.lastName||''} ${profile.firstName||''}`.trim()||profile.displayName||'—'],['読み',`${profile.lastNameKana||''} ${profile.firstNameKana||''}`.trim()||'—'],['ユーザー区分',profile.userType==='student'?'Student':'General'],['状態',profile.status||''],['所属',teams.filter(team=>!team.isPersonal).map(team=>team.teamName).join(' / ')||'個人利用'],['学校',student.schoolName||'—'],['学年',student.grade||'—'],['期',student.term||'—'],['役職',student.roleLabel||'—'],['カテゴリー',general.category||'—'],['自己紹介',general.bio||'—'],['登録日',formatDate(profile.createdAt)],['ユーザーID',profile.userId||'']];
-  $('drawerBody').innerHTML=`<div class="profile-grid">${info.map(([key,value])=>`<div class="profile-item"><div class="profile-key">${esc(key)}</div><div class="profile-value">${esc(value)}</div></div>`).join('')}</div><div class="tabs"><button class="tab ${state.activeTab==='logs'?'active':''}" data-tab="logs">稽古ログ ${number(detail.logs?.length)}</button><button class="tab ${state.activeTab==='notes'?'active':''}" data-tab="notes">ノート ${number(detail.notes?.length)}</button><button class="tab ${state.activeTab==='comments'?'active':''}" data-tab="comments">コメント ${number(detail.comments?.length)}</button></div><div id="detailTimeline"></div>`;
+  const info=[['氏名',`${profile.lastName||''} ${profile.firstName||''}`.trim()||profile.displayName||'—'],['読み',`${profile.lastNameKana||''} ${profile.firstNameKana||''}`.trim()||'—'],['ユーザー区分',profile.userType==='student'?'Student':'General'],['状態',userStatusLabel(profile.status)],['所属',teams.filter(team=>!team.isPersonal).map(team=>team.teamName).join(' / ')||'個人利用'],['学校',student.schoolName||'—'],['学年',student.grade||'—'],['期',student.term||'—'],['役職',student.roleLabel||'—'],['カテゴリー',general.category||'—'],['自己紹介',general.bio||'—'],['登録日',formatDate(profile.createdAt)],['ユーザーID',profile.userId||'']];
+  $('drawerBody').innerHTML=`<details><summary>プロフィール・所属</summary><div class="profile-grid">${info.map(([key,value])=>`<div class="profile-item"><div class="profile-key">${esc(key)}</div><div class="profile-value">${esc(value)}</div></div>`).join('')}</div></details><div class="tabs"><button class="tab ${state.activeTab==='logs'?'active':''}" data-tab="logs">稽古ログ ${number(detail.logs?.length)}</button><button class="tab ${state.activeTab==='notes'?'active':''}" data-tab="notes">ノート ${number(detail.notes?.length)}</button><button class="tab ${state.activeTab==='comments'?'active':''}" data-tab="comments">コメント ${number(detail.comments?.length)}</button></div><div id="detailTimeline"></div>`;
   document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>{state.activeTab=button.dataset.tab;document.querySelectorAll('[data-tab]').forEach(item=>item.classList.toggle('active',item===button));renderTimeline()}));
   renderTimeline();
 }
@@ -334,65 +552,131 @@ function renderTimeline(){
   const target=$('detailTimeline');if(!target)return;
   const items=Array.isArray(state.activeDetail?.[state.activeTab])?state.activeDetail[state.activeTab]:[];
   if(!items.length){target.innerHTML='<div class="empty">記録はありません</div>';return}
-  if(state.activeTab==='logs')target.innerHTML=`<div class="timeline">${items.map(item=>`<article class="entry"><div class="entry-top"><span>${esc(formatDate(item.practiceDate))}・${esc(item.teamName)}</span><span>Condition ${number(item.condition)}/5</span></div><div class="log-columns"><div class="log-box"><b>学び</b><br>${esc(item.learning)}</div><div class="log-box"><b>次の行動</b><br>${esc(item.nextAction)}</div></div><div class="entry-body"><b>Good & New</b><br>${esc(item.goodNew)}</div></article>`).join('')}</div>`;
-  else if(state.activeTab==='notes')target.innerHTML=`<div class="timeline">${items.map(item=>`<article class="entry"><div class="entry-top"><span>${esc(item.teamName)} <span class="pill">${esc(visibilityLabel(item.visibility))}</span></span><span>${esc(formatDateTime(item.createdAt))}</span></div><div class="entry-title">${esc(item.title)}</div><div class="entry-body">${esc(item.body)}</div><div class="kana">状態: ${esc(item.status)}</div></article>`).join('')}</div>`;
-  else target.innerHTML=`<div class="timeline">${items.map(item=>`<article class="entry"><div class="entry-top"><span>${esc(item.teamName)}</span><span>${esc(formatDateTime(item.createdAt))}</span></div><div class="entry-body">${esc(item.body)}</div><div class="kana">状態: ${esc(item.status)}</div></article>`).join('')}</div>`;
+  if(state.activeTab==='logs')target.innerHTML=`<div class="timeline">${items.map(item=>`
+    <article class="entry">
+      <div class="entry-top"><span>${esc(formatDate(item.practiceDate))}・${esc(item.teamName)}</span>
+        <span>${conditionLabel(item)}</span>${item.visibility?`<span class="pill">${esc(visibilityLabel(item.visibility))}</span>`:''}
+      </div>
+      ${logBody(item)}
+    </article>`).join('')}</div>`;
+  else if(state.activeTab==='notes')target.innerHTML=`<div class="timeline">${items.map(item=>`<article class="entry"><div class="entry-top"><span>${esc(item.teamName)} <span class="pill">${esc(visibilityLabel(item.visibility))}</span></span><span>${esc(formatDateTime(item.createdAt))}</span></div><div class="entry-title">${esc(item.title)}</div><div class="entry-body">${esc(item.body)}</div><div class="kana">状態: ${esc(noteStatusLabel(item.status))}</div></article>`).join('')}</div>`;
+  else target.innerHTML=`<div class="timeline">${items.map(item=>`<article class="entry"><div class="entry-top"><span>${esc(item.teamName)}</span><span>${esc(formatDateTime(item.createdAt))}</span></div><div class="entry-body">${esc(item.body)}</div><div class="kana">状態: ${esc(noteStatusLabel(item.status))}</div></article>`).join('')}</div>`;
 }
 
 function visibilityLabel(value){return({private:'個人のみ',team:'チーム内',global:'グローバル'})[value]||value||'未設定'}
 function noteStatusLabel(value){return({active:'公開中',deleted:'削除済み',hidden_by_operator:'運営により非表示'})[value]||value||'未設定'}
 function userStatusLabel(value){return({active:'利用中',inactive:'停止',suspended:'保留'})[value]||value||'未設定'}
 
-async function openTeam(teamId,initialSection='logs'){
-  state.detailMode='team';state.activeTeamId=teamId;state.teamSection=initialSection;state.teamOffset=0;
-  $('drawerEyebrow').textContent='TEAM DETAIL';$('drawerTitle').textContent='チーム詳細';
-  $('drawerBackdrop').classList.add('show');$('drawerBackdrop').setAttribute('aria-hidden','false');
-  await loadTeamDetail();
+function openTeam(teamId){
+  if(!teams.some(team=>team.teamId===teamId))return;
+  state.activeTeamId=teamId;
+  state.teamSection='logs';
+  state.teamOffset=0;
+  if(isOperatorMode())pushDrawer('team','チーム詳細');
+  loadTeamDetail();
 }
 
+function teamBody(){return isOperatorMode()?$('drawerBody'):$('assignedBody')}
+
 async function loadTeamDetail(){
+  const version=++teamVersion;
   const teamId=state.activeTeamId,section=state.teamSection,offset=state.teamOffset;
-  $('drawerBody').innerHTML='<div class="loading">チームの記録を読み込んでいます...</div>';
+  const layer=isOperatorMode()?layers[depth-1]:null;
+  if(layer)layer.pending=true;
+  const target=teamBody();
+  if(isOperatorMode())$('drawer').scrollTop=0;
+  else if(target.getBoundingClientRect().top<0)window.scrollTo(0,0);
+  target.innerHTML='<div class="loading">チームの記録を読み込んでいます...</div>';
   try{
     const detail=await request('getAdminTeamDetail',{teamId,section,limit:TEAM_PAGE_SIZE,offset});
-    if(state.activeTeamId!==teamId||state.teamSection!==section||state.teamOffset!==offset)return;
+    if(version!==teamVersion||(layer&&layer!==layers[depth-1]))return;
     state.teamDetail=detail;renderTeamDetail();
-  }catch(error){$('drawerBody').innerHTML=`<div class="empty">${esc(error.message)}</div>`}
+  }catch(error){
+    if(version!==teamVersion||(layer&&layer!==layers[depth-1]))return;
+    target.innerHTML='<div class="empty">チームの記録を取得できませんでした。<button class="secondary">再試行</button></div>';
+    target.querySelector('button').onclick=loadTeamDetail;
+  }finally{if(layer)layer.pending=false}
 }
 
 function renderTeamDetail(){
   const detail=state.teamDetail,team=detail.team||{},summary=detail.summary||{},total=Number(detail.total||0),offset=Number(detail.offset||0),items=Array.isArray(detail.items)?detail.items:[];
-  $('drawerTitle').textContent=team.teamName||'チーム詳細';
+  if(isOperatorMode())$('drawerTitle').textContent=team.teamName||'チーム詳細';
   const labels={logs:'稽古ログ',notes:'ノート',members:'メンバー'};
-  $('drawerBody').innerHTML=`<div class="detail-metrics"><div class="detail-metric"><span class="profile-key">メンバー</span><b>${number(summary.memberCount)}</b></div><div class="detail-metric"><span class="profile-key">稽古ログ</span><b>${number(summary.logCount)}</b></div><div class="detail-metric"><span class="profile-key">ノート</span><b>${number(summary.noteCount)}</b></div><div class="detail-metric"><span class="profile-key">コメント</span><b>${number(summary.commentCount)}</b></div></div><div class="tabs"><button class="tab ${state.teamSection==='logs'?'active':''}" data-team-tab="logs">稽古ログ</button><button class="tab ${state.teamSection==='notes'?'active':''}" data-team-tab="notes">ノート</button><button class="tab ${state.teamSection==='members'?'active':''}" data-team-tab="members">メンバー</button></div><div class="section-order">${state.teamSection==='logs'?'稽古日が新しい順':state.teamSection==='notes'?'投稿日が新しい順':'氏名順'}・全${number(total)}件</div><div id="teamTimeline">${renderTeamItems(items)}</div><div class="detail-pagination"><span>${total?offset+1:0}〜${Math.min(offset+TEAM_PAGE_SIZE,total)} / ${number(total)}件</span><div><button id="teamPrevButton" ${offset===0?'disabled':''}>前へ</button> <button id="teamNextButton" ${offset+TEAM_PAGE_SIZE>=total?'disabled':''}>次へ</button></div></div>`;
+  teamBody().innerHTML=`${isOperatorMode()?`<div class="detail-metrics"><div class="detail-metric"><span class="profile-key">メンバー</span><b>${number(summary.memberCount)}</b></div><div class="detail-metric"><span class="profile-key">稽古ログ</span><b>${number(summary.logCount)}</b></div><div class="detail-metric"><span class="profile-key">ノート</span><b>${number(summary.noteCount)}</b></div><div class="detail-metric"><span class="profile-key">コメント</span><b>${number(summary.commentCount)}</b></div></div>`:''}<div class="tabs"><button class="tab ${state.teamSection==='logs'?'active':''}" data-team-tab="logs">稽古ログ</button><button class="tab ${state.teamSection==='notes'?'active':''}" data-team-tab="notes">ノート</button><button class="tab ${state.teamSection==='members'?'active':''}" data-team-tab="members">メンバー</button></div><div class="section-order">${state.teamSection==='logs'?'稽古日が新しい順':state.teamSection==='notes'?'投稿日が新しい順':'氏名順'}・全${number(total)}件</div><div id="teamTimeline">${renderTeamItems(items)}</div><div class="detail-pagination"><span>${total?offset+1:0}〜${Math.min(offset+TEAM_PAGE_SIZE,total)} / ${number(total)}件</span><div><button id="teamPrevButton" ${offset===0?'disabled':''}>前へ</button> <button id="teamNextButton" ${offset+TEAM_PAGE_SIZE>=total?'disabled':''}>次へ</button></div></div>`;
   document.querySelectorAll('[data-team-tab]').forEach(button=>button.addEventListener('click',()=>{state.teamSection=button.dataset.teamTab;state.teamOffset=0;loadTeamDetail()}));
-  document.querySelectorAll('[data-team-user-id]').forEach(button=>button.addEventListener('click',()=>openUser(button.dataset.teamUserId)));
+  document.querySelectorAll('[data-team-user-id]').forEach(button=>button.addEventListener('click',()=>openUser(button.dataset.teamUserId,state.teamSection==='notes'?'notes':'logs')));
+  teamBody().querySelectorAll('[data-log-index]').forEach(button=>{
+    button.onclick=()=>openLog(items[button.dataset.logIndex],team.teamName);
+  });
+  teamBody().querySelectorAll('[data-save-role]').forEach(button=>button.onclick=()=>saveTeamRole(button.dataset.saveRole));
   $('teamPrevButton').addEventListener('click',()=>{state.teamOffset=Math.max(0,state.teamOffset-TEAM_PAGE_SIZE);loadTeamDetail()});
   $('teamNextButton').addEventListener('click',()=>{state.teamOffset+=TEAM_PAGE_SIZE;loadTeamDetail()});
-  $('drawerEyebrow').textContent=`${team.teamType==='student'?'SCHOOL TEAM':'GENERAL TEAM'} / ${labels[state.teamSection]}`;
+  if(isOperatorMode())$('drawerEyebrow').textContent=`${team.teamType==='student'?'SCHOOL TEAM':'GENERAL TEAM'} / ${labels[state.teamSection]}`;
+}
+
+function conditionLabel(item){return item.condition?`調子 ${number(item.condition)}/5`:'調子 —'}
+
+function logBody(item){
+  return `<div class="log-columns">
+    <div class="log-box"><b>学び</b><br>${esc(item.learning||'—')}</div>
+    <div class="log-box"><b>次の行動</b><br>${esc(item.nextAction||'—')}</div>
+  </div>
+  <div class="entry-body"><b>Good & New</b><br>${esc(item.goodNew||'—')}</div>
+  ${item.memo?`<div class="entry-body"><b>メモ</b><br>${esc(item.memo)}</div>`:''}`;
+}
+
+function openLog(item,teamName){
+  pushDrawer('log',item.displayName||'名前未設定');
+  $('drawerBody').innerHTML=`
+    <article class="entry">
+      <div class="entry-top"><span>${esc(formatDate(item.practiceDate))}・${esc(teamName)}</span>
+        <span>${conditionLabel(item)}</span><span class="pill">${esc(visibilityLabel(item.visibility))}</span>
+      </div>
+      ${logBody(item)}
+    </article>
+    <button class="entry-author" id="logAuthor">このメンバーの記録を見る →</button>`;
+  $('logAuthor').onclick=()=>openUser(item.userId);
 }
 
 function renderTeamItems(items){
   if(!items.length)return '<div class="empty">記録はありません</div>';
-  if(state.teamSection==='logs')return`<div class="timeline">${items.map(item=>`<article class="entry"><div class="entry-top"><span>${esc(formatDate(item.practiceDate))}</span><span>${item.condition?`Condition ${number(item.condition)}/5`:'Condition —'}</span></div><div class="entry-title"><button class="entry-author" data-team-user-id="${esc(item.userId)}">${esc(item.displayName)}</button></div><div class="log-columns"><div class="log-box"><b>学び</b><br>${esc(item.learning)}</div><div class="log-box"><b>次の行動</b><br>${esc(item.nextAction)}</div></div><div class="entry-body"><b>Good & New</b><br>${esc(item.goodNew)}</div>${item.memo?`<div class="entry-body"><b>メモ</b><br>${esc(item.memo)}</div>`:''}</article>`).join('')}</div>`;
+  if(state.teamSection==='logs')return `<div class="timeline">${items.map((item,index)=>`
+    <article class="entry log-entry">
+      <div class="entry-top">
+        <button class="entry-author" data-team-user-id="${esc(item.userId)}">${esc(item.displayName)}</button>
+        <span>${esc(formatDate(item.practiceDate))}</span>
+        <span>${conditionLabel(item)}</span>
+        ${isOperatorMode()?`<span class="pill">${esc(visibilityLabel(item.visibility))}</span>`:''}
+      </div>
+      <button class="log-link" data-log-index="${index}" aria-label="${esc(item.displayName)}の${esc(formatDate(item.practiceDate))}の稽古ログ詳細">
+        <span class="log-preview">${esc(item.learning||item.nextAction||item.goodNew||'詳細を見る')}</span>
+      </button>
+    </article>`).join('')}</div>`;
   if(state.teamSection==='notes')return`<div class="timeline">${items.map(item=>`<article class="entry"><div class="entry-top"><span><button class="entry-author" data-team-user-id="${esc(item.authorUserId)}">${esc(item.authorName)}</button> <span class="pill">${esc(visibilityLabel(item.visibility))}</span></span><span>${esc(formatDateTime(item.createdAt))}</span></div><div class="entry-title">${esc(item.title)}</div><div class="entry-body">${esc(item.body)}</div><div class="kana">${esc(noteStatusLabel(item.status))}・コメント ${number(item.commentCount)}件</div></article>`).join('')}</div>`;
-  return`<div class="timeline">${items.map(item=>`<article class="entry"><div class="entry-top"><span>${esc(item.userType==='student'?'Student':'General')}・${esc(userStatusLabel(item.status))}</span><span>参加 ${esc(formatDate(item.joinedAt))}</span></div><div class="entry-title"><button class="entry-author" data-team-user-id="${esc(item.userId)}">${esc(item.displayName)}</button></div><div class="entry-body">${item.grade?`学年 ${esc(item.grade)}　`:''}${item.term?`期 ${esc(item.term)}　`:''}${item.roleLabel?`役職 ${esc(item.roleLabel)}`:''}</div><div class="kana">稽古ログ ${number(item.practiceLogCount)}件・ノート ${number(item.noteCount)}件・管理権限 ${esc(teamRoleLabel(item.teamRole))}</div>${renderRoleEditor(item)}</article>`).join('')}</div>`;
+  return`<div class="timeline">${items.map(item=>`<article class="entry"><div class="entry-top"><span>${esc(item.userType==='student'?'Student':'General')}・${esc(userStatusLabel(item.status))}</span><span>参加 ${esc(formatDate(item.joinedAt))}</span></div><div class="entry-title"><button class="entry-author" data-team-user-id="${esc(item.userId)}">${esc(item.displayName)}</button></div><div class="entry-body">${item.grade?`学年 ${esc(item.grade)}　`:''}${item.term?`期 ${esc(item.term)}　`:''}${item.roleLabel?`役職 ${esc(item.roleLabel)}`:''}</div><div class="kana">稽古ログ ${number(item.practiceLogCount)}件・ノート ${number(item.noteCount)}件・管理権限 <span data-role-label>${esc(teamRoleLabel(item.teamRole))}</span></div>${renderRoleEditor(item)}</article>`).join('')}</div>`;
 }
 
 function teamRoleLabel(value){return({member:'メンバー',owner_admin:'設立管理者',owner:'オーナー',manager:'管理者',coach:'指導者',advisor:'アドバイザー'})[value]||value||'メンバー'}
 function renderRoleEditor(item){
   if(!isOperatorMode())return'';
   const roles=['member','owner_admin','owner','manager','coach','advisor'];
-  return`<div class="role-editor"><select id="role_${esc(item.userId)}" aria-label="${esc(item.displayName)}の管理権限">${roles.map(role=>`<option value="${role}" ${item.teamRole===role?'selected':''}>${esc(teamRoleLabel(role))}</option>`).join('')}</select><button type="button" onclick="saveTeamRole('${esc(item.userId)}')">権限を保存</button></div>`;
+  return`<div class="role-editor"><select id="role_${esc(item.userId)}" aria-label="${esc(item.displayName)}の管理権限">${roles.map(role=>`<option value="${role}" ${item.teamRole===role?'selected':''}>${esc(teamRoleLabel(role))}</option>`).join('')}</select><button type="button" data-save-role="${esc(item.userId)}">権限を保存</button></div>`;
 }
 async function saveTeamRole(userId){
   if(!isOperatorMode()||!state.activeTeamId)return;
   const select=$(`role_${userId}`);if(!select)return;
+  const detail=state.teamDetail,role=select.value;
+  const item=detail.items.find(member=>member.userId===userId);
+  if(!item||item.teamRole===role)return;
+  if(!confirm(`${detail.team.teamName} の ${item.displayName} の権限を「${teamRoleLabel(item.teamRole)}」から「${teamRoleLabel(role)}」に変更しますか？`))return;
+  select.disabled=select.nextElementSibling.disabled=true;
   try{
-    await request('setTeamStaffRole',{teamId:state.activeTeamId,userId,role:select.value});
-    const item=state.teamDetail?.items?.find(member=>member.userId===userId);if(item)item.teamRole=select.value;
+    await request('setTeamStaffRole',{teamId:state.activeTeamId,userId,role});
+    item.teamRole=role;
+    select.closest('.entry').querySelector('[data-role-label]').textContent=teamRoleLabel(role);
     toast('チーム管理権限を更新しました');
   }catch(error){toast(error.message||'権限を更新できませんでした')}
+  finally{select.disabled=select.nextElementSibling.disabled=false}
 }
 
 async function loadAnnouncements(){
@@ -434,7 +718,7 @@ async function submitAnnouncement(event){
     $('announcementForm').reset();
     $('announcementPriority').value='normal';
     $('announcementStatus').value='published';
-    toast(status==='published'?'全KEIKOユーザーへお知らせを公開しました':'お知らせを下書き保存しました');
+    toast(status==='published'?'全KEIKOユーザーへお知らせを公開しました':status==='draft'?'お知らせを下書き保存しました':'終了状態で保存しました');
     await loadAnnouncements();
   }catch(error){toast(error.message||'お知らせを保存できませんでした')}
   finally{button.disabled=false;updateAnnouncementSubmitLabel()}
@@ -445,17 +729,33 @@ function updateAnnouncementSubmitLabel(){
   $('announcementSubmitButton').textContent=status==='published'?'全ユーザーへ公開':status==='draft'?'下書きを保存':'終了状態で保存';
 }
 
-function closeDrawer(){$('drawerBackdrop').classList.remove('show');$('drawerBackdrop').setAttribute('aria-hidden','true');state.activeDetail=null;state.teamDetail=null;state.activeTeamId=''}
 function showView(name){
-  if(name==='announcements'&&!isOperatorMode())name='teams';
-  $('usersView').classList.toggle('hidden',name!=='users');
-  $('teamsView').classList.toggle('hidden',name!=='teams');
-  $('announcementsView').classList.toggle('hidden',name!=='announcements');
-  document.querySelectorAll('[data-view]').forEach(button=>button.classList.toggle('active',button.dataset.view===name));
-  const titles={users:isOperatorMode()?'全体を、ひとつの視界に。':'メンバーの成長を、チームの力に。',teams:'チームの記録を、時系列で。',announcements:'必要な情報を、必要な人へ。'};
-  const descriptions={users:isOperatorMode()?'ユーザーの成長記録とチームの動きを横断して確認します。':'担当チームのメンバーとチーム公開記録だけを確認します。',teams:'チームごとの稽古ログ、ノート、所属メンバーを確認します。',announcements:'KEIKOホームへ運営からのお知らせを配信します。'};
-  $('pageTitle').textContent=titles[name];$('pageDescription').textContent=descriptions[name];
+  const operator=isOperatorMode();
+  if(!operator&&name!=='users')name='home';
+  if(depth)return;
+  layers.length=0;
+  state.view=name;
+  for(const view of ['home','users','teams','announcements'])$(view+'View').classList.toggle('hidden',view!==name);
+  document.querySelectorAll('[data-view]').forEach(button=>{
+    const active=button.dataset.view===name;
+    button.classList.toggle('active',active);
+    if(active)button.setAttribute('aria-current','page');
+    else button.removeAttribute('aria-current');
+  });
+  const pages={
+    home:operator?['利用状況','KEIKO全体の活動とチーム別の最新記録です。']:['稽古ログ','担当チーム内で共有された記録を表示します。'],
+    users:operator?['ユーザー管理','名前・所属チーム・状態で絞り込めます。']:['メンバー','担当チームのメンバーとチーム公開記録を確認できます。'],
+    teams:['チーム一覧','チームを選ぶと稽古ログ、ノート、メンバーを確認できます。'],
+    announcements:['お知らせ','KEIKOホームへの配信を管理します。']
+  };
+  [$('pageTitle').textContent,$('pageDescription').textContent]=pages[name];
+  window.scrollTo(0,0);
+  if(name==='users')loadUsers();
   if(name==='announcements')loadAnnouncements();
+  if(name==='home'&&!operator){
+    if(teams.length)openTeam($('teamPicker').value);
+    else $('assignedBody').innerHTML='<div class="empty">担当チームがありません</div>';
+  }
 }
 function toast(message){$('toast').textContent=message;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2200)}
 
@@ -463,13 +763,28 @@ $('loginForm').addEventListener('submit',login);
 $('announcementForm').addEventListener('submit',submitAnnouncement);
 $('announcementStatus').addEventListener('change',updateAnnouncementSubmitLabel);
 $('logoutButton').addEventListener('click',()=>{clearAdminSession();location.reload()});
-$('refreshButton').addEventListener('click',async()=>{try{state.overview=await request('getAdminOverview');renderOverview();await loadUsers(true);toast('最新情報に更新しました')}catch(error){toast(error.message)}});
-$('searchButton').addEventListener('click',()=>loadUsers(true).catch(error=>toast(error.message)));
-$('searchInput').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>loadUsers(true).catch(error=>toast(error.message)),350)});
-$('teamFilter').addEventListener('change',()=>loadUsers(true).catch(error=>toast(error.message)));
-$('statusFilter').addEventListener('change',()=>loadUsers(true).catch(error=>toast(error.message)));
-$('prevButton').addEventListener('click',()=>{state.offset=Math.max(0,state.offset-PAGE_SIZE);loadUsers().catch(error=>toast(error.message))});
-$('nextButton').addEventListener('click',()=>{state.offset+=PAGE_SIZE;loadUsers().catch(error=>toast(error.message))});
+$('refreshButton').onclick=async()=>{
+  $('refreshButton').disabled=true;
+  try{
+    state.overview=await request('getAdminOverview');
+    renderOverview();
+    if(!depth)showView(state.view);
+    $('syncState').textContent=`最終更新 ${new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})}`;
+  }catch(error){toast(error.message)}
+  finally{$('refreshButton').disabled=false}
+};
+$('allTeams').onclick=()=>showView('teams');
+$('teamPicker').onchange=()=>openTeam($('teamPicker').value);
+$('clearFilters').onclick=()=>{
+  $('searchInput').value=$('teamFilter').value=$('statusFilter').value='';
+  loadUsers(true);
+};
+$('searchButton').onclick=()=>loadUsers(true);
+$('searchInput').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>loadUsers(true),350)});
+$('teamFilter').addEventListener('change',()=>loadUsers(true));
+$('statusFilter').addEventListener('change',()=>loadUsers(true));
+$('prevButton').addEventListener('click',()=>{state.offset=Math.max(0,state.offset-PAGE_SIZE);loadUsers()});
+$('nextButton').addEventListener('click',()=>{state.offset+=PAGE_SIZE;loadUsers()});
 $('closeDrawer').addEventListener('click',closeDrawer);
 $('drawerBackdrop').addEventListener('click',event=>{if(event.target===$('drawerBackdrop'))closeDrawer()});
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeDrawer()});
